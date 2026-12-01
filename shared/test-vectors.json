@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "description": "Shared financial parity test vectors synchronized with CalcHub Android (domain/logic/).",
+  "tolerance": 0.01,
+  "vectors": {
+    "sip": [
+      {
+        "name": "standard 10k/mo @ 12% for 10y",
+        "input": { "monthlyInvestment": 10000, "expectedReturnRate": 12, "timePeriodYears": 10 },
+        "expected": { "investedAmount": 1200000, "estimatedReturns": 1123390.76, "totalValue": 2323390.76 }
+      },
+      {
+        "name": "zero return rate returns principal only",
+        "input": { "monthlyInvestment": 5000, "expectedReturnRate": 0, "timePeriodYears": 5 },
+        "expected": { "investedAmount": 300000, "estimatedReturns": 0, "totalValue": 300000 }
+      },
+      {
+        "name": "zero monthly investment guards to zero",
+        "input": { "monthlyInvestment": 0, "expectedReturnRate": 12, "timePeriodYears": 5 },
+        "expected": { "investedAmount": 0, "estimatedReturns": 0, "totalValue": 0 }
+      }
+    ],
+    "lumpsum": [
+      {
+        "name": "standard 1L @ 12% for 5y",
+        "input": { "totalInvestment": 100000, "expectedReturnRate": 12, "timePeriodYears": 5 },
+        "expected": { "investedAmount": 100000, "estimatedReturns": 76234.17, "totalValue": 176234.17 }
+      },
+      {
+        "name": "zero duration returns principal",
+        "input": { "totalInvestment": 100000, "expectedReturnRate": 12, "timePeriodYears": 0 },
+        "expected": { "investedAmount": 100000, "estimatedReturns": 0, "totalValue": 100000 }
+      },
+      {
+        "name": "negative rate guards to zero",
+        "input": { "totalInvestment": 100000, "expectedReturnRate": -5, "timePeriodYears": 5 },
+        "expected": { "investedAmount": 0, "estimatedReturns": 0, "totalValue": 0 }
+      }
+    ],
+    "fd": [
+      {
+        "name": "standard 1L @ 7% quarterly for 5y",
+        "input": { "totalInvestment": 100000, "rateOfInterest": 7, "timePeriodYears": 5, "compoundingFrequency": 4 },
+        "expected": { "investedAmount": 100000, "estimatedReturns": 41477.82, "totalValue": 141477.82 }
+      },
+      {
+        "name": "zero interest returns principal",
+        "input": { "totalInvestment": 50000, "rateOfInterest": 0, "timePeriodYears": 3, "compoundingFrequency": 4 },
+        "expected": { "investedAmount": 50000, "estimatedReturns": 0, "totalValue": 50000 }
+      }
+    ],
+    "emi": [
+      {
+        "name": "standard 10L @ 10% for 5y",
+        "input": { "loanAmount": 1000000, "interestRate": 10, "tenureYears": 5 },
+        "expected": { "monthlyEmi": 21247.04, "totalInterest": 274822.68, "totalPayable": 1274822.68 }
+      },
+      {
+        "name": "zero interest divides principal evenly",
+        "input": { "loanAmount": 120000, "interestRate": 0, "tenureYears": 1 },
+        "expected": { "monthlyEmi": 10000, "totalInterest": 0, "totalPayable": 120000 }
+      },
+      {
+        "name": "zero tenure guards to zero",
+        "input": { "loanAmount": 100000, "interestRate": 9, "tenureYears": 0 },
+        "expected": { "monthlyEmi": 0, "totalInterest": 0, "totalPayable": 0 }
+      }
+    ],
+    "cagr": [
+      {
+        "name": "doubles in 5 years",
+        "input": { "initialValue": 100000, "finalValue": 200000, "years": 5 },
+        "expected": { "cagrPct": 14.87, "totalReturnPct": 100, "absoluteProfit": 100000 }
+      },
+      {
+        "name": "zero initial value guards to zero",
+        "input": { "initialValue": 0, "finalValue": 200000, "years": 5 },
+        "expected": { "cagrPct": 0, "totalReturnPct": 0, "absoluteProfit": 0 }
+      }
+    ],
+    "simple-interest": [
+      {
+        "name": "standard 1L @ 6% for 5y",
+        "input": { "principal": 100000, "rate": 6, "timeYears": 5 },
+        "expected": { "principal": 100000, "interest": 30000, "totalAmount": 130000 }
+      },
+      {
+        "name": "negative principal guards to zero",
+        "input": { "principal": -1000, "rate": 6, "timeYears": 5 },
+        "expected": { "principal": 0, "interest": 0, "totalAmount": 0 }
+      }
+    ],
+    "compound-interest": [
+      {
+        "name": "standard 1L @ 10% annual for 5y",
+        "input": { "principal": 100000, "rate": 10, "timeYears": 5, "compoundingFrequency": 1 },
+        "expected": { "principal": 100000, "interest": 61051, "totalAmount": 161051 }
+      },
+      {
+        "name": "quarterly compounding 1L @ 8% for 2y",
+        "input": { "principal": 100000, "rate": 8, "timeYears": 2, "compoundingFrequency": 4 },
+        "expected": { "principal": 100000, "interest": 17165.94, "totalAmount": 117165.94 }
+      }
+    ]
+  }
+}

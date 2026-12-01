@@ -1,0 +1,14 @@
+# Changelog
+
+All notable changes to CalcHub Web will be documented in this file.
+
+## [Unreleased]
+
+### Added
+- **42 Client-Side Financial Calculators**: Implemented the complete CalcHub suite across Investment, Loan, Tax, Retirement, Trading, and Other categories backed by shared catalog definitions (`shared/calculators.json`) and parity tests (`shared/test-vectors.json`).
+- **Liquid Obsidian Bento Interface**: Added an asymmetric Home hero with a live interactive Quick SIP simulator, 4-column Bento catalog cards with semantic icon tiles and real per-calculator preview charts (`growthArea`, stepped `step-up-sip`, `stackedBar`, `comparisonBar`), unified global topbar search (`⌘K`), clickable breadcrumbs, and preset/slider controls.
+- **Interactive Multi-Chart Suite & CSV Export**: Added glowing donut breakdowns, hover/touch-scrubbable wealth trajectory and stacked bar charts, regime comparison bars, and client-side Milestone CSV downloads.
+- **Adaptive Multi-Theme Appearance**: Added Aurora (Light/Dark + Aurora-only gradient washes), Ledger Paper, Dot Matrix, and Minimal Black skins persisted in browser `localStorage`.
+- **Offline PWA, Unified `Get App`, `/about` & `/android`**: Configured Workbox precaching with an update reload toast, an OS-aware `Get App` install sheet, a unified About & Privacy architecture page, and an Android companion showcase.
+- **Privacy-Hardened Opt-In Analytics**: Added an isolated optional GA4 module (`VITE_GA_MEASUREMENT_ID`) that sends 0 bytes by default, honors Global Privacy Control / Do Not Track, disables Google Signals & ad personalization, and exposes live opt-in/out controls and disclosure tables on `/about`.
+- **CI & Automated Pages Deployment**: Added PR build/test checks, CodeQL static analysis, Dependabot updates, and static GitHub Pages route generation for all calculators.
