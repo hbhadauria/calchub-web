@@ -136,7 +136,7 @@ export function renderAndroidPage({
         </p>
       </div>
       <a href="${githubIssuesUrl}" target="_blank" rel="noopener noreferrer" class="btn">
-        Report Issue on GitHub ↗
+        Report Issue / Request Feature ↗
       </a>
     </section>
   `;

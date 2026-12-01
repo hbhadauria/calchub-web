@@ -3,15 +3,22 @@ name: PR Checks (Tests, Build & Audit)
 on:
   pull_request:
     branches: ["main"]
+  push:
+    branches: ["main"]
   workflow_call:
   workflow_dispatch:
 
 permissions: {}
 
+concurrency:
+  group: pr-checks-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   verify:
     name: Test & Build PWA
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
     steps:
@@ -34,6 +41,9 @@ jobs:
 
       - name: Build production PWA
         run: npm run build
+
+      - name: Verify routes, links & hygiene
+        run: npm run verify
 
       - name: Audit dependencies (high+)
         run: npm audit --omit=optional --audit-level=high
