@@ -174,5 +174,10 @@ describe('Copy, Navigation & Theme hygiene rules', () => {
     expect(aboutTs).toContain('id="analytics-opt-in"');
     expect(aboutTs).toContain('id="analytics-opt-out"');
     expect(aboutTs).toContain('What NEVER Leaves Your Device');
+    expect(mainTs).toContain('/issues/new/choose');
+    expect(mainTs).toContain('template=bug_report.md');
+    expect(mainTs).toContain('template=feature_request.md');
+    expect(aboutTs).toContain('Report Bug ↗');
+    expect(aboutTs).toContain('Request Feature ↗');
   });
 });

@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build && node scripts/postbuild-routes.mjs",
+    "verify": "node scripts/verify-site.mjs",
     "preview": "vite preview",
     "test": "vitest run"
   },

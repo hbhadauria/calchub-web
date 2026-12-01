@@ -1,0 +1,119 @@
+name: Prepare Release PR
+
+# Manually triggered workflow to bump package version, promote CHANGELOG notes, and open a Release PR.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version in semver format (e.g. 1.0.0)'
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  prepare-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Enforce main branch execution
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Prepare Release can only run from refs/heads/main (got $GITHUB_REF)."
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Validate release inputs & git refs
+        env:
+          INPUT_VERSION: ${{ github.event.inputs.version }}
+        run: |
+          SEMVER_RE='^[0-9]+\.[0-9]+\.[0-9]+([+-][0-9A-Za-z.-]+)?$'
+          if [[ ! "$INPUT_VERSION" =~ $SEMVER_RE ]]; then
+            echo "::error::Invalid semver format: $INPUT_VERSION"
+            exit 1
+          fi
+          if git rev-parse -q --verify "refs/tags/v$INPUT_VERSION" >/dev/null; then
+            echo "::error::Tag v$INPUT_VERSION already exists."
+            exit 1
+          fi
+          if git ls-remote --exit-code --heads origin "release/v$INPUT_VERSION" >/dev/null 2>&1; then
+            echo "::error::Branch release/v$INPUT_VERSION already exists on origin."
+            exit 1
+          fi
+          if grep -qF "## [$INPUT_VERSION]" CHANGELOG.md; then
+            echo "::error::CHANGELOG.md already contains ## [$INPUT_VERSION]."
+            exit 1
+          fi
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Bump version & promote CHANGELOG notes
+        env:
+          INPUT_VERSION: ${{ github.event.inputs.version }}
+        run: |
+          npm version "$INPUT_VERSION" --no-git-tag-version
+
+          UNRELEASED_NOTES=$(awk '
+            /^## \[Unreleased\][[:space:]]*$/ { flag=1; next }
+            /^## \[/ { flag=0 }
+            /^---$/ { flag=0 }
+            flag { print }
+          ' CHANGELOG.md)
+
+          if [ -z "$(printf '%s' "$UNRELEASED_NOTES" | tr -d '[:space:]')" ]; then
+            echo "::error::No release notes found under ## [Unreleased] in CHANGELOG.md."
+            exit 1
+          fi
+
+          RELEASE_DATE=$(date -u +%Y-%m-%d)
+          awk -v header="## [$INPUT_VERSION] - $RELEASE_DATE" '
+            !replaced && /^## \[Unreleased\][[:space:]]*$/ {
+              print "## [Unreleased]"
+              print ""
+              print header
+              replaced=1
+              next
+            }
+            { print }
+          ' CHANGELOG.md > CHANGELOG.md.tmp && mv CHANGELOG.md.tmp CHANGELOG.md
+
+      - name: Install, test, build & verify release candidate
+        run: |
+          npm ci
+          npm test
+          npm run build
+          npm run verify
+
+      - name: Push release branch & open pull request
+        env:
+          INPUT_VERSION: ${{ github.event.inputs.version }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          BRANCH="release/v$INPUT_VERSION"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add package.json package-lock.json CHANGELOG.md
+          git commit -m "chore(release): prepare v$INPUT_VERSION"
+
+          AUTH_B64=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH_B64" push origin "$BRANCH"
+
+          gh pr create \
+            --base main \
+            --head "$BRANCH" \
+            --title "chore(release): prepare v$INPUT_VERSION" \
+            --body "Prepare release v$INPUT_VERSION (package version bump and CHANGELOG promotion). Run GitHub Release workflow on main after merging."

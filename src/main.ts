@@ -84,8 +84,15 @@ interface CalculatorMeta {
 }
 
 const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.hsb.calchub';
-const GITHUB_ISSUES_URL = 'https://github.com/hbhadauria/calchub-web/issues';
+const GITHUB_REPO_URL = 'https://github.com/hbhadauria/calchub-web';
+const GITHUB_ISSUES_CHOOSE_URL = `${GITHUB_REPO_URL}/issues/new/choose`;
+const GITHUB_BUG_REPORT_URL = `${GITHUB_REPO_URL}/issues/new?template=bug_report.md`;
+const GITHUB_FEATURE_REQUEST_URL = `${GITHUB_REPO_URL}/issues/new?template=feature_request.md`;
 const PORTFOLIO_URL = 'https://hbhadauria.github.io/';
+
+function buildCalcBugReportUrl(calcName: string): string {
+  return `${GITHUB_BUG_REPORT_URL}&title=${encodeURIComponent(`[${calcName}]: `)}`;
+}
 const BASE_URL = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
@@ -479,8 +486,8 @@ function renderFooter(): string {
           <a href="${PORTFOLIO_URL}" target="_blank" rel="noopener noreferrer">
             Built by Harshit Bhadauria ↗
           </a>
-          <a href="${GITHUB_ISSUES_URL}" target="_blank" rel="noopener noreferrer">
-            Report calculation issue on GitHub ↗
+          <a href="${GITHUB_ISSUES_CHOOSE_URL}" target="_blank" rel="noopener noreferrer">
+            Report Issue / Request Feature ↗
           </a>
         </div>
       </div>
@@ -846,8 +853,8 @@ function renderResultPanelHtml(
 
     <div class="calc-disclaimer">
       <span>Results are for educational estimation only. Verify important financial decisions independently.</span>
-      <a href="${GITHUB_ISSUES_URL}" target="_blank" rel="noopener noreferrer">
-        Notice an issue with this calculation? Report calculation issue on GitHub ↗
+      <a href="${buildCalcBugReportUrl(calc.name)}" target="_blank" rel="noopener noreferrer">
+        Notice an issue with this calculation? Report Bug on GitHub ↗
       </a>
     </div>
   `;
@@ -1528,7 +1535,9 @@ function render(): void {
     pageHtml = renderAboutPage({
       baseUrl: BASE_URL,
       playStoreUrl: PLAY_STORE_URL,
-      githubIssuesUrl: GITHUB_ISSUES_URL,
+      githubRepoUrl: GITHUB_REPO_URL,
+      githubBugReportUrl: GITHUB_BUG_REPORT_URL,
+      githubFeatureRequestUrl: GITHUB_FEATURE_REQUEST_URL,
       portfolioUrl: PORTFOLIO_URL,
       storageKeysCount: keysCount,
       analyticsStatus: getAnalyticsStatus()
@@ -1538,7 +1547,7 @@ function render(): void {
     pageHtml = renderAndroidPage({
       baseUrl: BASE_URL,
       playStoreUrl: PLAY_STORE_URL,
-      githubIssuesUrl: GITHUB_ISSUES_URL
+      githubIssuesUrl: GITHUB_ISSUES_CHOOSE_URL
     });
   } else if (route.kind === 'calc') {
     pageHtml = renderCalculatorView(route.calc);

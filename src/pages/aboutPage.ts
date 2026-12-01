@@ -3,7 +3,9 @@ import type { AnalyticsStatus } from '../analytics/ga4';
 export interface AboutPageProps {
   baseUrl: string;
   playStoreUrl: string;
-  githubIssuesUrl: string;
+  githubRepoUrl: string;
+  githubBugReportUrl: string;
+  githubFeatureRequestUrl: string;
   portfolioUrl: string;
   storageKeysCount: number;
   analyticsStatus: AnalyticsStatus;
@@ -12,12 +14,13 @@ export interface AboutPageProps {
 export function renderAboutPage({
   baseUrl,
   playStoreUrl,
-  githubIssuesUrl,
+  githubRepoUrl,
+  githubBugReportUrl,
+  githubFeatureRequestUrl,
   portfolioUrl,
   storageKeysCount,
   analyticsStatus
 }: AboutPageProps): string {
-  const githubRepoUrl = githubIssuesUrl.replace(/\/issues\/?$/, '');
   const disableControls = analyticsStatus.privacySignalActive;
   const disableAllowBtn = disableControls || !analyticsStatus.configured;
 
@@ -291,15 +294,20 @@ export function renderAboutPage({
 
     <section class="feedback-banner spotlight-card">
       <div>
-        <h3>Calculation Accuracy &amp; Issue Reporting</h3>
+        <h3>Calculation Accuracy, Bug Reports &amp; Feature Ideas</h3>
         <p>
           All calculations are for educational purposes only—please verify important financial decisions independently.
-          Notice an issue, rounding edge-case, or discrepancy with any formula? Report it directly to the developer.
+          Notice an issue, rounding edge-case, or want a new calculator added? Open a structured template on GitHub.
         </p>
       </div>
-      <a href="${githubIssuesUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
-        Report Issue on GitHub ↗
-      </a>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a href="${githubBugReportUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+          Report Bug ↗
+        </a>
+        <a href="${githubFeatureRequestUrl}" target="_blank" rel="noopener noreferrer" class="btn">
+          Request Feature ↗
+        </a>
+      </div>
     </section>
   `;
 }
