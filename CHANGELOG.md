@@ -4,6 +4,8 @@ All notable changes to CalcHub Web will be documented in this file.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-01
+
 ### Added
 - **42 Client-Side Financial Calculators**: Implemented the complete CalcHub suite across Investment, Loan, Tax, Retirement, Trading, and Other categories backed by shared catalog definitions (`shared/calculators.json`) and parity tests (`shared/test-vectors.json`).
 - **Liquid Obsidian Bento Interface**: Added an asymmetric Home hero with a live interactive Quick SIP simulator, 4-column Bento catalog cards with semantic icon tiles and real per-calculator preview charts (`growthArea`, stepped `step-up-sip`, `stackedBar`, `comparisonBar`), unified global topbar search (`⌘K`), clickable breadcrumbs, and preset/slider controls.
