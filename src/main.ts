@@ -135,10 +135,17 @@ const systemDarkQuery = window.matchMedia('(prefers-color-scheme: dark)');
 let themeSettings: ThemeSettings = loadThemeSettings();
 let isThemeModalOpen = false;
 let isInstallModalOpen = false;
+let isMobileSearchOpen = false;
 let lightboxImage: { src: string; title: string } | null = null;
 const favorites = loadFavorites();
+const SORT_LABELS: Record<'popular' | 'alpha' | 'category', string> = {
+  popular: 'Sort: Popular',
+  alpha: 'Sort: A–Z',
+  category: 'Sort: Category'
+};
+
 let searchQuery = '';
-let selectedFilter: 'all' | 'popular' | 'favorites' | Category = 'all';
+let selectedFilter: 'all' | 'popular' | 'favorites' | Category = 'popular';
 let sortMode: 'popular' | 'alpha' | 'category' = 'popular';
 const activeValues: Record<string, Record<string, number>> = {};
 const lastPrimaryNumeric: Record<string, number> = {};
@@ -198,6 +205,7 @@ function navigateTo(route: string | null, focusSearch = false): void {
   const target = route ? `${BASE_URL}${route}` : BASE_URL;
   isInstallModalOpen = false;
   isThemeModalOpen = false;
+  isMobileSearchOpen = false;
   lightboxImage = null;
   window.history.pushState({}, '', target);
   render();
@@ -234,7 +242,7 @@ function renderAmbientCanvas(): string {
 function renderHeader(route: RouteState): string {
   const activeSkinTitle = SKIN_OPTIONS.find((s) => s.id === themeSettings.skin)?.title ?? 'Aurora';
   return `
-    <header class="topbar-wrap">
+    <header class="topbar-wrap ${isMobileSearchOpen ? 'mobile-search-open' : ''}" id="topbar-wrap">
       <div class="topbar-pill">
         <div class="brand-group">
           <a href="${BASE_URL}" class="brand" data-nav="home">
@@ -264,9 +272,21 @@ function renderHeader(route: RouteState): string {
             <kbd class="topbar-search-kbd" aria-hidden="true">⌘K</kbd>
             <div class="topbar-search-dropdown" id="topbar-search-dropdown" hidden></div>
           </div>
-          <button type="button" class="btn" id="open-theme-modal" aria-label="Customize theme and appearance">
-            <span class="skin-dot" aria-hidden="true"></span>
-            <span>${escapeHtml(activeSkinTitle)}</span>
+          <button
+            type="button"
+            class="btn theme-icon-btn"
+            id="open-theme-modal"
+            title="Appearance: ${escapeHtml(activeSkinTitle)}"
+            aria-label="Customize theme and appearance (${escapeHtml(activeSkinTitle)})"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/>
+              <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
+              <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
+              <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
+              <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
+            </svg>
+            <span class="skin-dot skin-dot-badge" aria-hidden="true"></span>
           </button>
           <button type="button" class="btn btn-get-app" data-open-get-app="true">
             Get App
@@ -495,9 +515,78 @@ function renderFooter(): string {
   `;
 }
 
+function renderMobileBottomNav(route: RouteState): string {
+  const isCalcActive =
+    (route.kind === 'home' && selectedFilter !== 'favorites' && !isMobileSearchOpen) ||
+    (route.kind === 'calc' && !isMobileSearchOpen);
+  const isSearchActive = isMobileSearchOpen;
+  const isFavActive = route.kind === 'home' && selectedFilter === 'favorites' && !isMobileSearchOpen;
+  const isAboutActive = route.kind === 'about' && !isMobileSearchOpen;
+
+  return `
+    <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+      <a
+        href="${BASE_URL}"
+        class="mobile-nav-item ${isCalcActive ? 'active' : ''}"
+        data-mobile-nav="calculators"
+      >
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1.8"/>
+          <rect x="14" y="3" width="7" height="7" rx="1.8"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.8"/>
+          <rect x="14" y="14" width="7" height="7" rx="1.8"/>
+        </svg>
+        <span>Calculators</span>
+      </a>
+      <button
+        type="button"
+        class="mobile-nav-item ${isSearchActive ? 'active' : ''}"
+        data-mobile-nav="search"
+        aria-expanded="${isSearchActive}"
+      >
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"/>
+          <path d="M20 20l-3.5-3.5"/>
+        </svg>
+        <span>Search</span>
+      </button>
+      <button
+        type="button"
+        class="mobile-nav-item ${isFavActive ? 'active' : ''}"
+        data-mobile-nav="favorites"
+      >
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+        </svg>
+        ${favorites.size > 0 ? `<span class="mobile-nav-badge">${favorites.size}</span>` : ''}
+        <span>Favorites</span>
+      </button>
+      <a
+        href="${BASE_URL}about"
+        class="mobile-nav-item ${isAboutActive ? 'active' : ''}"
+        data-mobile-nav="about"
+      >
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/>
+          <line x1="12" y1="16" x2="12" y2="12"/>
+          <line x1="12" y1="8" x2="12.01" y2="8"/>
+        </svg>
+        <span>About</span>
+      </a>
+    </nav>
+  `;
+}
+
 function filteredCalculators(): CalculatorMeta[] {
   const q = searchQuery.trim().toLowerCase();
   const list = calculators.filter((c) => {
+    if (q) {
+      return (
+        c.name.toLowerCase().includes(q) ||
+        c.subtitle.toLowerCase().includes(q) ||
+        c.category.toLowerCase().includes(q)
+      );
+    }
     if (selectedFilter === 'popular' && !c.isPopular) return false;
     if (selectedFilter === 'favorites' && !favorites.has(c.slug)) return false;
     if (
@@ -508,12 +597,7 @@ function filteredCalculators(): CalculatorMeta[] {
     ) {
       return false;
     }
-    if (!q) return true;
-    return (
-      c.name.toLowerCase().includes(q) ||
-      c.subtitle.toLowerCase().includes(q) ||
-      c.category.toLowerCase().includes(q)
-    );
+    return true;
   });
 
   if (sortMode === 'alpha') {
@@ -612,9 +696,10 @@ function buildHeroSipChartHtml(monthly: number, rate: number, years: number): st
 }
 
 function renderHomeView(): string {
+  const popularCount = calculators.filter((c) => c.isPopular).length;
   const filters: { id: typeof selectedFilter; label: string }[] = [
+    { id: 'popular', label: `Popular (${popularCount})` },
     { id: 'all', label: `All (${calculators.length})` },
-    { id: 'popular', label: 'Popular' },
     { id: 'favorites', label: `Favorites (${favorites.size})` },
     { id: 'investment', label: 'Investment' },
     { id: 'loan', label: 'Loan' },
@@ -650,7 +735,7 @@ function renderHomeView(): string {
         </div>
 
         <div class="hero-cta-row">
-          <button type="button" class="btn btn-get-app" id="hero-explore-btn">Explore 42 Tools ↓</button>
+          <button type="button" class="btn btn-get-app" id="hero-explore-btn">Explore Calculators ↓</button>
           <a href="${BASE_URL}about" class="btn" data-nav="about">About &amp; Privacy →</a>
         </div>
 
@@ -738,11 +823,17 @@ function renderHomeView(): string {
         </div>
         <div class="catalog-tools">
           <span id="catalog-count-label">Showing ${filteredCalculators().length} of ${calculators.length} tools</span>
-          <select id="catalog-sort" class="sort-select" aria-label="Sort calculators">
-            <option value="popular" ${sortMode === 'popular' ? 'selected' : ''}>Sort: Popular</option>
-            <option value="alpha" ${sortMode === 'alpha' ? 'selected' : ''}>Sort: A–Z</option>
-            <option value="category" ${sortMode === 'category' ? 'selected' : ''}>Sort: Category</option>
-          </select>
+          <div class="sort-select-wrap">
+            <span class="sort-select-label" id="catalog-sort-label">${SORT_LABELS[sortMode]}</span>
+            <svg class="sort-select-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6"/>
+            </svg>
+            <select id="catalog-sort" class="sort-select-native" aria-label="Sort calculators">
+              <option value="popular" ${sortMode === 'popular' ? 'selected' : ''}>Sort: Popular</option>
+              <option value="alpha" ${sortMode === 'alpha' ? 'selected' : ''}>Sort: A–Z</option>
+              <option value="category" ${sortMode === 'category' ? 'selected' : ''}>Sort: Category</option>
+            </select>
+          </div>
         </div>
       </div>
     </section>
@@ -1020,7 +1111,6 @@ function attachNavAndChromeEvents(): void {
     }
   });
 
-  const searchWrap = document.getElementById('topbar-search-wrap');
   const searchEl = document.getElementById('catalog-search') as HTMLInputElement | null;
   const searchDrop = document.getElementById('topbar-search-dropdown');
 
@@ -1068,6 +1158,7 @@ function attachNavAndChromeEvents(): void {
         e.preventDefault();
         const slug = item.dataset.searchSlug;
         searchQuery = '';
+        isMobileSearchOpen = false;
         searchDrop.hidden = true;
         if (slug) navigateTo(slug);
       });
@@ -1088,15 +1179,47 @@ function attachNavAndChromeEvents(): void {
     if (searchQuery.trim()) updateSearchDropdown();
   });
 
-  document.addEventListener(
-    'click',
-    (e) => {
-      if (searchDrop && searchWrap && !searchWrap.contains(e.target as Node)) {
-        searchDrop.hidden = true;
-      }
-    },
-    { once: false }
-  );
+  document.querySelector<HTMLAnchorElement>('[data-mobile-nav="calculators"]')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    isMobileSearchOpen = false;
+    if (selectedFilter === 'favorites') {
+      selectedFilter = 'popular';
+    }
+    navigateTo(null);
+  });
+
+  document.querySelector<HTMLButtonElement>('[data-mobile-nav="search"]')?.addEventListener('click', () => {
+    isMobileSearchOpen = !isMobileSearchOpen;
+    const topbarWrap = document.getElementById('topbar-wrap');
+    const searchNavBtn = document.querySelector<HTMLButtonElement>('[data-mobile-nav="search"]');
+    topbarWrap?.classList.toggle('mobile-search-open', isMobileSearchOpen);
+    searchNavBtn?.classList.toggle('active', isMobileSearchOpen);
+    searchNavBtn?.setAttribute('aria-expanded', String(isMobileSearchOpen));
+    if (isMobileSearchOpen) {
+      requestAnimationFrame(() => {
+        searchEl?.focus();
+        if (searchQuery.trim()) updateSearchDropdown();
+      });
+    } else if (searchDrop) {
+      searchDrop.hidden = true;
+    }
+  });
+
+  document.querySelector<HTMLButtonElement>('[data-mobile-nav="favorites"]')?.addEventListener('click', () => {
+    isMobileSearchOpen = false;
+    selectedFilter = 'favorites';
+    searchQuery = '';
+    navigateTo(null);
+    requestAnimationFrame(() => {
+      document.getElementById('controls-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  document.querySelector<HTMLAnchorElement>('[data-mobile-nav="about"]')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    isMobileSearchOpen = false;
+    navigateTo('about');
+  });
 
   document.querySelectorAll<HTMLElement>('[data-open-get-app]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -1142,6 +1265,8 @@ function attachNavAndChromeEvents(): void {
     e.preventDefault();
     navigateTo('about');
     requestAnimationFrame(() => {
+      const details = document.getElementById('privacy-breakdown-details') as HTMLDetailsElement | null;
+      if (details) details.open = true;
       document.getElementById('privacy-analytics')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   });
@@ -1324,8 +1449,10 @@ function attachCatalogEvents(): void {
   };
 
   const sortEl = document.getElementById('catalog-sort') as HTMLSelectElement | null;
+  const sortLabelEl = document.getElementById('catalog-sort-label');
   sortEl?.addEventListener('change', () => {
     sortMode = sortEl.value as typeof sortMode;
+    if (sortLabelEl) sortLabelEl.textContent = SORT_LABELS[sortMode];
     refreshGrid();
   });
 
@@ -1463,6 +1590,14 @@ function attachWorkspaceEvents(calc: CalculatorMeta): void {
 }
 
 function attachPrivacyEvents(): void {
+  if (window.location.hash === '#privacy-analytics') {
+    const details = document.getElementById('privacy-breakdown-details') as HTMLDetailsElement | null;
+    if (details) details.open = true;
+    requestAnimationFrame(() => {
+      document.getElementById('privacy-analytics')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
   document.getElementById('analytics-opt-in')?.addEventListener('click', () => {
     setAnalyticsConsent('granted');
     trackPageView(window.location.pathname, document.title);
@@ -1575,6 +1710,7 @@ function render(): void {
         </div>
       </main>
       ${renderFooter()}
+      ${renderMobileBottomNav(route)}
       ${renderThemeModal()}
       ${renderGetAppModal()}
       ${renderLightboxModal()}
@@ -1603,6 +1739,27 @@ systemDarkQuery.addEventListener('change', () => {
     render();
   }
 });
+document.addEventListener('click', (e) => {
+  const target = e.target as Node | null;
+  const searchWrap = document.getElementById('topbar-search-wrap');
+  const searchDrop = document.getElementById('topbar-search-dropdown');
+  const searchNavBtn = document.querySelector<HTMLButtonElement>('[data-mobile-nav="search"]');
+  if (searchDrop && searchWrap && target && !searchWrap.contains(target)) {
+    searchDrop.hidden = true;
+  }
+  if (
+    isMobileSearchOpen &&
+    target &&
+    searchWrap &&
+    !searchWrap.contains(target) &&
+    (!searchNavBtn || !searchNavBtn.contains(target))
+  ) {
+    isMobileSearchOpen = false;
+    document.getElementById('topbar-wrap')?.classList.remove('mobile-search-open');
+    searchNavBtn?.classList.remove('active');
+    searchNavBtn?.setAttribute('aria-expanded', 'false');
+  }
+});
 window.addEventListener('keydown', (e) => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
     e.preventDefault();
@@ -1614,6 +1771,14 @@ window.addEventListener('keydown', (e) => {
     const searchDrop = document.getElementById('topbar-search-dropdown');
     if (searchDrop && !searchDrop.hidden) {
       searchDrop.hidden = true;
+      return;
+    }
+    if (isMobileSearchOpen) {
+      isMobileSearchOpen = false;
+      document.getElementById('topbar-wrap')?.classList.remove('mobile-search-open');
+      const searchNavBtn = document.querySelector<HTMLButtonElement>('[data-mobile-nav="search"]');
+      searchNavBtn?.classList.remove('active');
+      searchNavBtn?.setAttribute('aria-expanded', 'false');
       return;
     }
     if (lightboxImage) {
