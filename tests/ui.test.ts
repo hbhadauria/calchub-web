@@ -200,9 +200,17 @@ describe('Copy, Navigation & Theme hygiene rules', () => {
       readFileSync: (path: URL, encoding: string) => string;
     };
     const mainCss = fs.readFileSync(new URL('../src/styles/main.css', import.meta.url), 'utf8');
+    const chartsTs = fs.readFileSync(new URL('../src/ui/charts.ts', import.meta.url), 'utf8');
     expect(mainCss).toMatch(/\.about-shell\s*\{[^}]*width:\s*100%/);
     expect(mainCss).toMatch(/\.learn-shell\s*\{[^}]*width:\s*100%/);
     expect(mainCss).toContain('.learn-mission-filters .chip.active');
     expect(mainCss).toContain('.guess-snap-row .chip.active');
+    expect(mainCss).toContain('padding-top: env(safe-area-inset-top, 0px);');
+    expect(mainCss).toContain('top: calc(10px + env(safe-area-inset-top, 0px));');
+    expect(mainCss).toContain('top: calc(8px + env(safe-area-inset-top, 0px));');
+    expect(mainCss).toContain(':root[data-skin="minimal_black"] .icon-tile');
+    expect(mainCss).toContain(':root[data-skin="minimal_black"] .cat-badge');
+    expect(chartsTs).toContain('var(--spark-investment, #34D399)');
+    expect(chartsTs).toContain('var(--spark-secondary, #6366F1)');
   });
 });

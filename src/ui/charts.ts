@@ -75,19 +75,19 @@ function esc(text: string): string {
 }
 
 const SPARKLINE_COLORS: Record<string, string> = {
-  investment: '#34D399',
-  loan: '#F59E0B',
-  tax: '#38BDF8',
-  retirement: '#FB7185',
-  trading: '#2DD4BF',
-  other: '#A78BFA'
+  investment: 'var(--spark-investment, #34D399)',
+  loan: 'var(--spark-loan, #F59E0B)',
+  tax: 'var(--spark-tax, #38BDF8)',
+  retirement: 'var(--spark-retirement, #FB7185)',
+  trading: 'var(--spark-trading, #2DD4BF)',
+  other: 'var(--spark-other, #A78BFA)'
 };
 
 /**
  * Sleek full-width inline neon sparkline SVG for Bento catalog cards.
  */
 export function renderCardSparkline(category: string, slug: string): string {
-  const stroke = SPARKLINE_COLORS[category] ?? '#34D399';
+  const stroke = SPARKLINE_COLORS[category] ?? 'var(--spark-investment, #34D399)';
   const gradId = nextSvgId('spark-grad');
   let hash = 0;
   for (let i = 0; i < slug.length; i += 1) {
@@ -148,7 +148,7 @@ export function renderCardPreviewChart(
   slug: string,
   chart: SecondaryChartData
 ): string {
-  const accent = SPARKLINE_COLORS[category] ?? '#34D399';
+  const accent = SPARKLINE_COLORS[category] ?? 'var(--spark-investment, #34D399)';
   const w = 200;
   const h = 34;
 
@@ -259,7 +259,7 @@ export function renderCardPreviewChart(
         return `
           ${
             secH > 0.4
-              ? `<rect x="${x.toFixed(1)}" y="${ySec.toFixed(1)}" width="${barW.toFixed(1)}" height="${secH.toFixed(1)}" rx="1.6" fill="#6366F1" fill-opacity="0.48" />`
+              ? `<rect x="${x.toFixed(1)}" y="${ySec.toFixed(1)}" width="${barW.toFixed(1)}" height="${secH.toFixed(1)}" rx="1.6" fill="var(--spark-secondary, #6366F1)" fill-opacity="0.48" />`
               : ''
           }
           ${
