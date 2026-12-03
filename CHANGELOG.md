@@ -4,6 +4,8 @@ All notable changes to CalcHub Web will be documented in this file.
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-03
+
 ### Changed
 - Improved mobile navigation with a compact header, icon-based theme toggle, and mobile bottom navigation bar.
 - Set Popular calculators as the default home view and refined catalog sort control alignment.
