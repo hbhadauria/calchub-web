@@ -152,12 +152,12 @@ h3,
   position: sticky;
   top: 10px;
   z-index: 35;
-  padding: 0 14px;
+  padding: 0 20px;
   margin-top: 8px;
 }
 
 .topbar-pill {
-  max-width: 1260px;
+  max-width: 1220px;
   margin: 0 auto;
   display: flex;
   align-items: center;
@@ -174,9 +174,12 @@ h3,
 }
 
 @media (max-width: 767px) {
+  .container {
+    padding: 0 12px;
+  }
   .topbar-wrap {
     top: 8px;
-    padding: 0 10px;
+    padding: 0 12px;
   }
   .topbar-pill {
     flex-wrap: nowrap;
@@ -959,7 +962,9 @@ h3,
 
 .segmented-row .chip.active,
 .preset-row .chip.active,
-.toggle-pill-group .chip.active {
+.toggle-pill-group .chip.active,
+.guess-snap-row .chip.active,
+.learn-mission-filters .chip.active {
   background: var(--cta-gradient);
   color: var(--cta-ink);
 }
@@ -1479,6 +1484,12 @@ h3,
   .workspace-grid {
     grid-template-columns: 0.88fr 1.12fr;
     align-items: start;
+  }
+}
+
+@media (max-width: 959px) {
+  .workspace-grid > #result-panel {
+    order: -1;
   }
 }
 
@@ -2512,7 +2523,7 @@ h3,
 
 /* Decluttered About & Privacy Page */
 .about-shell {
-  max-width: 900px;
+  width: 100%;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -2710,9 +2721,9 @@ h3,
     bottom: calc(10px + env(safe-area-inset-bottom, 0px));
     z-index: 42;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 4px;
-    padding: 6px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 3px;
+    padding: 5px;
     border-radius: 22px;
     background: color-mix(in srgb, var(--surface-low) 92%, transparent);
     backdrop-filter: blur(var(--glass-blur));
@@ -2730,13 +2741,13 @@ h3,
     justify-content: center;
     gap: 3px;
     min-height: 48px;
-    padding: 5px 4px;
+    padding: 5px 2px;
     border: 0;
     border-radius: 16px;
     background: transparent;
     color: var(--ink-secondary);
     font-family: inherit;
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 700;
     cursor: pointer;
     text-decoration: none;
@@ -2781,6 +2792,1111 @@ h3,
 
   .site-footer {
     padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* ==========================================================================
+   Learn Lab, Mastery Rings, Guess First, Myth Cards, Mission Dock & Aha Strip
+   ========================================================================== */
+.learn-home-strip {
+  margin: 22px 0 0;
+  padding: 16px 20px;
+  border-radius: var(--radius-card);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.learn-home-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1;
+  min-width: 240px;
+}
+
+.learn-home-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+
+.learn-home-prompt {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.learn-home-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Inline Calculator Aha! Strip */
+.aha-strip {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-color: color-mix(in srgb, var(--accent-primary) 26%, var(--border-card));
+}
+
+.aha-strip.unlocked {
+  border-color: color-mix(in srgb, var(--gain-ink) 38%, var(--border-card));
+  background: color-mix(in srgb, var(--gain-bg) 55%, var(--surface-lowest));
+}
+
+.aha-strip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.aha-badge {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent-primary);
+}
+
+.aha-badge.unlocked {
+  color: var(--gain-ink);
+}
+
+.aha-actions-inline {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.aha-prompt,
+.aha-takeaway {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--ink-secondary);
+  line-height: 1.45;
+}
+
+.aha-takeaway {
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+/* Sandbox Mission Dock inside Calculator Workspace */
+.mission-dock {
+  margin-bottom: 18px;
+  padding: 18px 20px;
+  border-color: color-mix(in srgb, var(--accent-primary) 35%, var(--border-card));
+}
+
+.mission-dock.solved {
+  border-color: color-mix(in srgb, var(--gain-ink) 50%, var(--border-card));
+  background: color-mix(in srgb, var(--gain-bg) 60%, var(--surface-lowest));
+}
+
+.mission-dock-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.mission-dock-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mission-dock-body {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  align-items: center;
+}
+
+@media (min-width: 820px) {
+  .mission-dock-body {
+    grid-template-columns: 1.25fr 1fr;
+    gap: 24px;
+  }
+}
+
+.mission-dock-title {
+  margin: 0 0 4px;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.mission-dock-story {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-secondary);
+}
+
+.mission-dock-meter {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mission-dock-meter-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--ink-secondary);
+  flex-wrap: wrap;
+}
+
+.mission-dock-meter-head strong {
+  color: var(--ink-primary);
+}
+
+.mission-dock-actions {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.mission-drag-hint {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.mission-solved-banner {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--gain-ink) 26%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.mission-solved-banner strong {
+  display: block;
+  font-size: 14px;
+  color: var(--gain-ink);
+}
+
+.mission-solved-banner span {
+  display: block;
+  font-size: 13px;
+  color: var(--ink-primary);
+  margin-top: 2px;
+}
+
+.field-group.mission-focus-field {
+  padding: 10px 12px;
+  margin: -4px -6px 10px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--accent-primary) 42%, transparent);
+  background: color-mix(in srgb, var(--accent-primary) 7%, transparent);
+}
+
+/* Learn Lab Page */
+.learn-shell {
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.learn-hero {
+  margin-bottom: 0;
+  gap: 18px;
+}
+
+.learn-hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.learn-rank-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.learn-rank-row h1 {
+  margin: 0;
+}
+
+.learn-xp-hero {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--gain-bg);
+  color: var(--gain-ink);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.learn-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.learn-rank-bar-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.learn-rank-bar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+
+.learn-progress-bar {
+  width: 100%;
+  height: 9px;
+  border-radius: var(--radius-pill);
+  background: var(--track-bg);
+  overflow: hidden;
+}
+
+.learn-progress-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--cta-gradient);
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 6-Category SVG Mastery Rings */
+.mastery-rings-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (min-width: 960px) {
+  .mastery-rings-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
+.mastery-ring-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  padding: 10px 6px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface-low) 78%, transparent);
+  border: 1px solid var(--glass-rim);
+}
+
+@media (min-width: 640px) {
+  .mastery-ring-card {
+    flex-direction: row;
+    text-align: left;
+    gap: 10px;
+    padding: 10px 12px;
+  }
+}
+
+.mastery-ring-svg {
+  flex-shrink: 0;
+}
+
+.mastery-ring-track {
+  stroke: var(--track-bg);
+}
+
+.mastery-ring-fill {
+  transition: stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mastery-ring-fill.ring-investment { stroke: var(--cat-investment-start); }
+.mastery-ring-fill.ring-loan { stroke: var(--cat-loan-start); }
+.mastery-ring-fill.ring-tax { stroke: var(--cat-tax-start); }
+.mastery-ring-fill.ring-retirement { stroke: var(--cat-retirement-start); }
+.mastery-ring-fill.ring-trading { stroke: var(--cat-trading-start); }
+.mastery-ring-fill.ring-other { stroke: var(--cat-other-start); }
+
+.mastery-ring-pct {
+  fill: var(--ink-primary);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.mastery-ring-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mastery-ring-meta strong {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mastery-ring-meta span {
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.learn-medals-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.medal-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--glass-rim);
+  background: color-mix(in srgb, var(--surface-low) 72%, transparent);
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.medal-pill.unlocked {
+  color: var(--gain-ink);
+  background: var(--gain-bg);
+  border-color: color-mix(in srgb, var(--gain-ink) 35%, transparent);
+}
+
+.medal-pill small {
+  opacity: 0.85;
+  font-weight: 700;
+}
+
+/* Learn Lab Tabs */
+.learn-tabs-bar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (min-width: 720px) {
+  .learn-tabs-bar {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.learn-tab-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--glass-rim);
+  background: var(--glass-bg);
+  color: var(--ink-secondary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.learn-tab-btn:hover {
+  color: var(--ink-primary);
+  border-color: var(--accent-primary);
+}
+
+.learn-tab-btn.active {
+  background: var(--cta-gradient);
+  color: var(--cta-ink);
+  border-color: transparent;
+}
+
+.learn-tab-count {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(128, 128, 128, 0.16);
+}
+
+.learn-tab-btn.active .learn-tab-count {
+  background: rgba(0, 0, 0, 0.18);
+}
+
+/* Playbooks Grid */
+.learn-playbooks-grid,
+.learn-missions-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 780px) {
+  .learn-playbooks-grid,
+  .learn-missions-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .learn-playbooks-grid .playbook-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .learn-playbooks-grid .playbook-card:last-child:nth-child(odd) .playbook-steps-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+
+.playbook-card,
+.mission-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+}
+
+.playbook-head,
+.mission-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.playbook-time {
+  font-size: 12px;
+  color: var(--ink-muted);
+  font-weight: 700;
+}
+
+.playbook-card h3,
+.mission-card h3 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.playbook-sub,
+.mission-story {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-secondary);
+}
+
+.playbook-steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.playbook-step-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--glass-rim);
+  background: color-mix(in srgb, var(--surface-low) 78%, transparent);
+  color: var(--ink-primary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.playbook-step-btn:hover {
+  border-color: var(--accent-primary);
+  transform: translateX(2px);
+}
+
+.playbook-step-btn.done {
+  border-color: color-mix(in srgb, var(--gain-ink) 35%, transparent);
+  background: color-mix(in srgb, var(--gain-bg) 45%, var(--surface-low));
+}
+
+.step-check {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--surface-container);
+  color: var(--ink-secondary);
+  font-size: 11px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.playbook-step-btn.done .step-check {
+  background: var(--gain-ink);
+  color: var(--on-accent);
+}
+
+.step-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.step-kind-tag {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+}
+
+.playbook-cheatsheet {
+  margin-top: 2px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--gain-bg) 50%, var(--surface-low));
+  border: 1px solid color-mix(in srgb, var(--gain-ink) 30%, transparent);
+}
+
+.playbook-cheatsheet summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--gain-ink);
+}
+
+.playbook-cheatsheet ul {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+}
+
+.playbook-locked-hint {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+/* Deck Shell (Guess First & Myth vs. Math) */
+.learn-deck-shell {
+  width: 100%;
+  max-width: none;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.learn-deck-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.learn-deck-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.deck-dot {
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--glass-rim);
+  background: var(--surface-container);
+  cursor: pointer;
+  transition: width 0.18s ease, background-color 0.18s ease;
+}
+
+.deck-dot.done {
+  background: var(--gain-ink);
+  border-color: var(--gain-ink);
+}
+
+.deck-dot.missed {
+  background: var(--loss-ink);
+  border-color: var(--loss-ink);
+}
+
+.deck-dot.active {
+  width: 28px;
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-primary) 26%, transparent);
+}
+
+.learn-deck-counter {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink-secondary);
+}
+
+.guess-card,
+.myth-card {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.guess-card-body,
+.myth-card-body {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.guess-card-main,
+.guess-card-side,
+.myth-card-main,
+.myth-card-side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+@media (max-width: 899px) {
+  .guess-card-side {
+    order: -1;
+  }
+}
+
+@media (min-width: 900px) {
+  .guess-card-body {
+    grid-template-columns: 1.18fr 0.82fr;
+    gap: 22px;
+    align-items: start;
+  }
+  .myth-card-body {
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 22px;
+    align-items: start;
+  }
+}
+
+.guess-side-preview,
+.myth-side-preview {
+  padding: 16px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface-low) 76%, transparent);
+  border: 1px dashed var(--glass-rim);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.side-preview-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.side-preview-head strong {
+  display: block;
+  font-size: 13.5px;
+  color: var(--ink-primary);
+}
+
+.side-preview-head span {
+  display: block;
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+
+.guess-side-preview p,
+.myth-side-preview p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-muted);
+  line-height: 1.45;
+}
+
+.guess-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.guess-title {
+  margin: 4px 0 0;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.learn-xp-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--accent-primary) 14%, transparent);
+  color: var(--accent-primary);
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.learn-xp-pill.is-solved {
+  background: var(--gain-bg);
+  color: var(--gain-ink);
+}
+
+.guess-prompt,
+.myth-hook {
+  margin: 0;
+  font-size: clamp(16px, 2.2vw, 20px);
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--ink-primary);
+}
+
+.guess-readout-box {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface-low) 84%, transparent);
+  border: 1px solid var(--glass-rim);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.guess-readout-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+}
+
+.guess-readout-val {
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 800;
+  color: var(--accent-primary);
+}
+
+.guess-slider-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.guess-snap-row {
+  padding: 2px 0;
+}
+
+.guess-actions-row,
+.guess-reveal-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.guess-reveal-card,
+.myth-verdict {
+  padding: 16px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface-low) 86%, transparent);
+  border: 1px solid var(--glass-rim);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.guess-reveal-card.grade-bullseye,
+.guess-reveal-card.grade-close,
+.myth-verdict.is-right {
+  border-color: color-mix(in srgb, var(--gain-ink) 45%, transparent);
+}
+
+.guess-reveal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.guess-grade-badge,
+.myth-verdict-badge {
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--gain-ink);
+}
+
+.guess-accuracy {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.guess-reveal-headline {
+  font-size: 16px;
+  color: var(--ink-primary);
+}
+
+.guess-reveal-copy,
+.myth-verdict p {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--ink-secondary);
+}
+
+.guess-compare-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.guess-bar-row {
+  display: grid;
+  grid-template-columns: 92px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+}
+
+.guess-bar-track {
+  height: 9px;
+  border-radius: var(--radius-pill);
+  background: var(--track-bg);
+  overflow: hidden;
+}
+
+.guess-bar-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+}
+
+.guess-bar-fill.is-guess {
+  background: var(--ink-muted);
+}
+
+.guess-bar-fill.is-actual {
+  background: var(--cta-gradient);
+}
+
+/* Myth Choices */
+.myth-format-tag {
+  margin-left: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.myth-choices-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 560px) {
+  .myth-choices-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.myth-choice-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--glass-rim);
+  background: color-mix(in srgb, var(--surface-low) 80%, transparent);
+  color: var(--ink-primary);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+}
+
+.myth-choice-btn:hover {
+  border-color: var(--accent-primary);
+  transform: translateY(-2px);
+}
+
+.myth-choice-btn strong {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.myth-choice-btn span {
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+}
+
+.myth-choice-btn.is-correct {
+  border-color: var(--gain-ink);
+  background: var(--gain-bg);
+}
+
+.myth-choice-btn.is-wrong {
+  border-color: var(--loss-ink);
+  background: var(--loss-bg);
+}
+
+.myth-choice-btn.is-dim {
+  opacity: 0.62;
+}
+
+.myth-tap-hint {
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+/* Missions Tab */
+.learn-mission-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.mission-goal-pill {
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface-low) 84%, transparent);
+  border: 1px solid var(--glass-rim);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.mission-card-foot {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.mission-calc-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+/* Native Mobile App Compact Rhythm (< 768px) */
+@media (max-width: 767px) {
+  .breadcrumbs {
+    font-size: 11.5px;
+    margin-bottom: 10px;
+  }
+  .panel {
+    padding: 16px;
+  }
+  .learn-shell {
+    gap: 12px;
+  }
+  .learn-hero {
+    padding: 16px;
+    gap: 12px;
+  }
+  .learn-rank-row h1 {
+    font-size: 22px;
+  }
+  .learn-hero-actions {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    width: 100%;
+    gap: 8px;
+  }
+  .mastery-rings-grid {
+    gap: 6px;
+  }
+  .mastery-ring-card {
+    padding: 8px 4px;
+    gap: 4px;
+  }
+  .mastery-ring-svg {
+    width: 44px;
+    height: 44px;
+  }
+  .learn-medals-strip {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .learn-medals-strip::-webkit-scrollbar {
+    display: none;
+  }
+  .medal-pill {
+    flex-shrink: 0;
+  }
+  .learn-tabs-bar {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 6px;
+    padding-bottom: 2px;
+  }
+  .learn-tabs-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .learn-tab-btn {
+    flex: 0 0 auto;
+    min-height: 40px;
+    padding: 8px 12px;
+    font-size: 12.5px;
+  }
+  .playbook-card,
+  .mission-card,
+  .guess-card,
+  .myth-card {
+    padding: 16px;
+    gap: 12px;
+  }
+  .about-privacy-panel,
+  .about-meta-card {
+    padding: 16px;
   }
 }
 

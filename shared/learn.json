@@ -1,0 +1,1270 @@
+{
+  "schemaVersion": 1,
+  "ranks": [
+    {
+      "id": "curious_explorer",
+      "title": "Curious Explorer",
+      "minXp": 0,
+      "tagline": "Every wealth journey starts with asking how the math works."
+    },
+    {
+      "id": "compounding_scout",
+      "title": "Compounding Scout",
+      "minXp": 100,
+      "tagline": "You spot exponential curves before they sneak up on you."
+    },
+    {
+      "id": "rate_detective",
+      "title": "Rate Detective",
+      "minXp": 250,
+      "tagline": "Flat rates, min-due traps, and hidden fees can't fool you."
+    },
+    {
+      "id": "tax_strategist",
+      "title": "Tax Strategist",
+      "minXp": 450,
+      "tagline": "You structure gains, exemptions, and regimes with precision."
+    },
+    {
+      "id": "wealth_architect",
+      "title": "Wealth Architect",
+      "minXp": 700,
+      "tagline": "You balance liquidity, leverage, and long-horizon compounding."
+    },
+    {
+      "id": "calchub_grandmaster",
+      "title": "CalcHub Grandmaster",
+      "minXp": 1000,
+      "tagline": "Full-spectrum personal finance mastery across all 42 engines."
+    }
+  ],
+  "medals": [
+    {
+      "id": "first-aha",
+      "title": "First Spark",
+      "description": "Trigger your first inline Aha! insight inside any calculator.",
+      "rule": { "kind": "insights", "threshold": 1 }
+    },
+    {
+      "id": "myth-buster",
+      "title": "Myth Buster",
+      "description": "Answer 6 Myth vs. Math cards correctly.",
+      "rule": { "kind": "mythsCorrect", "threshold": 6 }
+    },
+    {
+      "id": "sharp-guesser",
+      "title": "Sharp Intuition",
+      "description": "Complete 5 Guess First challenges.",
+      "rule": { "kind": "guesses", "threshold": 5 }
+    },
+    {
+      "id": "mission-ace",
+      "title": "Sandbox Ace",
+      "description": "Solve 5 interactive calculator sandbox missions.",
+      "rule": { "kind": "missions", "threshold": 5 }
+    },
+    {
+      "id": "playbook-finisher",
+      "title": "Quest Finisher",
+      "description": "Complete all 4 steps in any Life-Stage Playbook.",
+      "rule": { "kind": "playbooks", "threshold": 1 }
+    },
+    {
+      "id": "explorer-42",
+      "title": "42/42 Explorer",
+      "description": "Unlock inline insights across at least 20 calculators.",
+      "rule": { "kind": "insights", "threshold": 20 }
+    }
+  ],
+  "playbooks": [
+    {
+      "id": "first-paycheck",
+      "title": "First Paycheck Pack",
+      "subtitle": "Decode CTC, pick the smarter tax regime, optimize HRA, and launch your first SIP.",
+      "accentCategory": "other",
+      "estimatedMins": 4,
+      "steps": [
+        { "kind": "insight", "refId": "salary", "label": "CTC vs. In-Hand Reality" },
+        { "kind": "mission", "refId": "mission-income-tax", "label": "Beat FY26 Tax With Deductions" },
+        { "kind": "insight", "refId": "hra", "label": "Metro vs. Non-Metro HRA Boost" },
+        { "kind": "mission", "refId": "mission-sip-crore", "label": "Build Your First ₹1 Cr SIP" }
+      ],
+      "cheatSheet": [
+        "Bonus and employer PF live inside CTC—always plan monthly budgets around net in-hand pay.",
+        "FY26 New Regime beats Old Regime unless your eligible deductions cross the break-even slab.",
+        "Metro HRA raises the basic-salary cap from 40% to 50%, shielding more rent from tax.",
+        "Time beats amount: ₹15k/mo for 20 years crosses ₹1.49 Cr at 12% p.a."
+      ]
+    },
+    {
+      "id": "debt-crusher",
+      "title": "Debt Crusher",
+      "subtitle": "Expose flat-rate illusions, escape credit card min-due traps, and slash loan interest.",
+      "accentCategory": "loan",
+      "estimatedMins": 5,
+      "steps": [
+        { "kind": "guess", "refId": "guess-flat-vs-reducing", "label": "Flat vs. Reducing EMI Trap" },
+        { "kind": "myth", "refId": "myth-cc-mindue", "label": "The 5% Min-Due Myth" },
+        { "kind": "mission", "refId": "mission-home-loan", "label": "Cut ₹15L+ Home Loan Interest" },
+        { "kind": "mission", "refId": "mission-loan-prepay", "label": "Prepay & Save ₹25L+" }
+      ],
+      "cheatSheet": [
+        "A 10% flat-rate loan charges interest on the original principal every year—nearly double an 10% reducing-balance loan.",
+        "Paying only the 5% minimum due on a 36% APR card stretches ₹1 L debt for years and multiplies interest.",
+        "Trimming a 20-year home loan to 15 years saves over ₹15 L in interest on a ₹50 L loan.",
+        "Even ₹5k–₹10k extra monthly prepayment directly erases principal and cuts years off tenure."
+      ]
+    },
+    {
+      "id": "genz-wealth",
+      "title": "Gen-Z Wealth Builder",
+      "subtitle": "Turn everyday habits into compounding engines with step-ups, goal math, and FIRE.",
+      "accentCategory": "investment",
+      "estimatedMins": 5,
+      "steps": [
+        { "kind": "guess", "refId": "guess-spend-vs-invest", "label": "Guess the ₹6k/mo Opportunity Cost" },
+        { "kind": "mission", "refId": "mission-stepup-boost", "label": "Unlock 15% Step-Up Magic" },
+        { "kind": "mission", "refId": "mission-goal-sip", "label": "Shrink Your Monthly Goal SIP" },
+        { "kind": "mission", "refId": "mission-fire-target", "label": "Engineer Your FIRE Number" }
+      ],
+      "cheatSheet": [
+        "Small recurring spends carry a hidden 20-year opportunity cost that often dwarfs the original spend.",
+        "A 10–15% annual SIP step-up lets your investments scale with salary raises without pinching year one.",
+        "Doubling your investing timeline from 10 to 20 years cuts the monthly SIP needed for ₹1 Cr by more than 4×.",
+        "Your FIRE number is 25× annual expenses—lowering recurring burn reduces the target faster than chasing extra yield."
+      ]
+    },
+    {
+      "id": "tax-ninja",
+      "title": "Tax & Gains Ninja",
+      "subtitle": "Keep more of what you earn across LTCG exemptions, Sec 44ADA, and tax-free compounding.",
+      "accentCategory": "tax",
+      "estimatedMins": 4,
+      "steps": [
+        { "kind": "myth", "refId": "myth-ltcg-125k", "label": "LTCG ₹1.25L Exemption Check" },
+        { "kind": "mission", "refId": "mission-capital-gains", "label": "Halve Your Capital Gains Tax" },
+        { "kind": "insight", "refId": "freelance-tax", "label": "Sec 44ADA 50% Presumptive Rule" },
+        { "kind": "insight", "refId": "ppf", "label": "EEE Tax-Free PPF Horizon" }
+      ],
+      "cheatSheet": [
+        "Listed equity held 12+ months unlocks the ₹1.25 L annual LTCG exemption and a 12.5% base rate instead of 20% STCG.",
+        "Waiting out the 12-month mark on a ₹5 L gain can cut capital gains tax by more than half.",
+        "Eligible freelancers under Sec 44ADA declare only 50% of gross receipts as presumptive taxable profit.",
+        "PPF enjoys Exempt-Exempt-Exempt treatment and compounds dramatically if extended beyond year 15."
+      ]
+    },
+    {
+      "id": "steady-family",
+      "title": "Safe & Steady Vault",
+      "subtitle": "Compare assured fixed-income pillars: FD compounding, PPF, Sukanya Samriddhi, and SCSS.",
+      "accentCategory": "retirement",
+      "estimatedMins": 4,
+      "steps": [
+        { "kind": "insight", "refId": "fd", "label": "Quarterly vs. Annual FD Compounding" },
+        { "kind": "myth", "refId": "myth-ppf-extension", "label": "PPF 15y vs. 25y Compounding" },
+        { "kind": "insight", "refId": "ssy", "label": "SSY 15y Deposit · 21y Growth" },
+        { "kind": "insight", "refId": "scss", "label": "Senior Citizen Quarterly Payout" }
+      ],
+      "cheatSheet": [
+        "Higher compounding frequency (quarterly/monthly vs. annual) boosts effective FD yield at the exact same headline rate.",
+        "PPF wealth nearly triples in the 10-year extension window (years 15 to 25) compared to the first 15 years.",
+        "SSY requires deposits for 15 years while continuing to compound tax-free until year 21.",
+        "SCSS delivers steady quarterly payouts up to ₹30 L deposit for predictable retirement cashflow."
+      ]
+    }
+  ],
+  "guesses": [
+    {
+      "id": "guess-spend-vs-invest",
+      "category": "investment",
+      "calcSlug": "spend-vs-invest",
+      "title": "The ₹200/Day Habit",
+      "prompt": "If ₹6,000/month (₹200/day) is invested in a 12% p.a. SIP for 20 years instead of spent, what does it grow to?",
+      "metric": "primary",
+      "unit": "currency",
+      "slider": {
+        "min": 1000000,
+        "max": 9000000,
+        "step": 100000,
+        "defaultValue": 3000000,
+        "snapPills": [
+          { "label": "₹18 L", "value": 1800000 },
+          { "label": "₹35 L", "value": 3500000 },
+          { "label": "₹60 L", "value": 6000000 },
+          { "label": "₹80 L", "value": 8000000 }
+        ]
+      },
+      "inputs": { "monthly": 6000, "rate": 12, "years": 20, "inflation": 6 },
+      "actualValue": 5994888,
+      "tolerancePct": 12,
+      "revealHeadline": "₹59.95 Lakh from ₹14.40 Lakh total spend!",
+      "explanation": "Over 20 years, compounding multiplies ₹14.4 L of cumulative ₹200/day cashflow by 4.16×.",
+      "xp": 25
+    },
+    {
+      "id": "guess-sip-20y",
+      "category": "investment",
+      "calcSlug": "sip",
+      "title": "The 20-Year SIP Leap",
+      "prompt": "₹10,000/mo at 12% p.a. grows to ₹23.2 L in 10 years. What happens if you stay invested for 20 years?",
+      "metric": "primary",
+      "unit": "currency",
+      "slider": {
+        "min": 2000000,
+        "max": 15000000,
+        "step": 250000,
+        "defaultValue": 5000000,
+        "snapPills": [
+          { "label": "₹46 L", "value": 4600000 },
+          { "label": "₹75 L", "value": 7500000 },
+          { "label": "₹1.00 Cr", "value": 10000000 },
+          { "label": "₹1.30 Cr", "value": 13000000 }
+        ]
+      },
+      "inputs": { "monthly": 10000, "rate": 12, "years": 20 },
+      "actualValue": 9991479,
+      "tolerancePct": 12,
+      "revealHeadline": "₹99.91 Lakh — more than 4.3× the 10-year corpus!",
+      "explanation": "Doubling the time does not double your corpus—years 11–20 add ₹76.7 L while you only contribute ₹12 L more.",
+      "xp": 25
+    },
+    {
+      "id": "guess-step-up-sip",
+      "category": "investment",
+      "calcSlug": "step-up-sip",
+      "title": "The 10% Annual Top-Up",
+      "prompt": "Start a ₹10,000/mo SIP at 12% p.a. for 20 years, but increase the SIP by 10% every year. Guess the final corpus:",
+      "metric": "primary",
+      "unit": "currency",
+      "slider": {
+        "min": 5000000,
+        "max": 25000000,
+        "step": 500000,
+        "defaultValue": 12000000,
+        "snapPills": [
+          { "label": "₹1.10 Cr", "value": 11000000 },
+          { "label": "₹1.50 Cr", "value": 15000000 },
+          { "label": "₹2.00 Cr", "value": 20000000 },
+          { "label": "₹2.40 Cr", "value": 24000000 }
+        ]
+      },
+      "inputs": { "monthly": 10000, "stepUp": 10, "rate": 12, "years": 20 },
+      "actualValue": 19888715,
+      "tolerancePct": 12,
+      "revealHeadline": "₹1.99 Crore — nearly double a flat SIP!",
+      "explanation": "A flat ₹10k SIP builds ₹99.9 L over 20 years, while a 10% annual step-up nearly doubles it to ₹1.99 Cr.",
+      "xp": 25
+    },
+    {
+      "id": "guess-flat-vs-reducing",
+      "category": "loan",
+      "calcSlug": "flat-vs-reducing",
+      "title": "Flat Rate vs. Reducing EMI",
+      "prompt": "On a ₹10 Lakh, 5-year loan quoted at 10%, how much lower is the monthly EMI under Reducing Balance vs. Flat Rate?",
+      "metric": "primary",
+      "unit": "currency",
+      "slider": {
+        "min": 500,
+        "max": 8000,
+        "step": 250,
+        "defaultValue": 1500,
+        "snapPills": [
+          { "label": "₹1,000", "value": 1000 },
+          { "label": "₹2,250", "value": 2250 },
+          { "label": "₹3,750", "value": 3750 },
+          { "label": "₹6,000", "value": 6000 }
+        ]
+      },
+      "inputs": { "principal": 1000000, "rate": 10, "years": 5 },
+      "actualValue": 3753,
+      "tolerancePct": 15,
+      "revealHeadline": "₹3,753 saved every month (₹2.25 Lakh total)!",
+      "explanation": "Flat-rate EMIs charge 10% on the entire ₹10 L every single year even as your balance shrinks toward zero.",
+      "xp": 25
+    },
+    {
+      "id": "guess-loan-prepay",
+      "category": "loan",
+      "calcSlug": "loan-prepayment",
+      "title": "One Extra ₹5k/Mo Prepayment",
+      "prompt": "On a ₹50 Lakh home loan (8.5%, 20 yrs), adding just ₹5,000 extra every month saves how much total interest?",
+      "metric": "primary",
+      "unit": "currency",
+      "slider": {
+        "min": 200000,
+        "max": 2500000,
+        "step": 50000,
+        "defaultValue": 600000,
+        "snapPills": [
+          { "label": "₹4.0 L", "value": 400000 },
+          { "label": "₹9.0 L", "value": 900000 },
+          { "label": "₹14.0 L", "value": 1400000 },
+          { "label": "₹21.0 L", "value": 2100000 }
+        ]
+      },
+      "inputs": { "principal": 5000000, "rate": 8.5, "years": 20, "extra": 5000, "lump": 0 },
+      "actualValue": 1389250,
+      "tolerancePct": 15,
+      "revealHeadline": "₹13.89 Lakh interest saved (and 49 months cut)!",
+      "explanation": "Paying ₹5,000 extra per month knocks over 4 years off a 20-year loan and cuts interest by ~25%.",
+      "xp": 25
+    },
+    {
+      "id": "guess-cc-trap",
+      "category": "loan",
+      "calcSlug": "credit-card-emi",
+      "title": "Escaping the 5% Min-Due Trap",
+      "prompt": "On a ₹1 Lakh card balance at 36% APR, paying ₹10,000/mo fixed instead of 5% minimum-due saves how much interest?",
+      "metric": "primary",
+      "unit": "currency",
+      "slider": {
+        "min": 10000,
+        "max": 180000,
+        "step": 5000,
+        "defaultValue": 40000,
+        "snapPills": [
+          { "label": "₹25k", "value": 25000 },
+          { "label": "₹60k", "value": 60000 },
+          { "label": "₹1.15 L", "value": 115000 },
+          { "label": "₹1.55 L", "value": 155000 }
+        ]
+      },
+      "inputs": { "balance": 100000, "rate": 36, "payment": 10000 },
+      "actualValue": 115467,
+      "tolerancePct": 15,
+      "revealHeadline": "₹1.15 Lakh saved — more than the original ₹1 L bill!",
+      "explanation": "The 5% minimum-due path drags payoff to 105 months and ₹1.36 L in interest vs. just 12 months fixed.",
+      "xp": 25
+    },
+    {
+      "id": "guess-capital-gains",
+      "category": "tax",
+      "calcSlug": "capital-gains",
+      "title": "The ₹5 Lakh Equity Gain",
+      "prompt": "You buy ₹5 L of listed equity and sell for ₹10 L after 18 months. How much FY26 LTCG tax (incl. 4% cess) do you owe?",
+      "metric": "primary",
+      "unit": "currency",
+      "slider": {
+        "min": 10000,
+        "max": 150000,
+        "step": 2500,
+        "defaultValue": 75000,
+        "snapPills": [
+          { "label": "₹25,000", "value": 25000 },
+          { "label": "₹48,750", "value": 48750 },
+          { "label": "₹65,000", "value": 65000 },
+          { "label": "₹1,04,000", "value": 104000 }
+        ]
+      },
+      "inputs": { "buy": 500000, "sell": 1000000, "months": 18, "equity": 1 },
+      "actualValue": 48750,
+      "tolerancePct": 15,
+      "revealHeadline": "₹48,750 tax — vs. ₹1,04,000 if sold before 12 months!",
+      "explanation": "₹1.25 L of your ₹5 L gain is exempt under LTCG, leaving ₹3.75 L taxed at 12.5% + 4% cess.",
+      "xp": 25
+    },
+    {
+      "id": "guess-fire-number",
+      "category": "retirement",
+      "calcSlug": "fire",
+      "title": "Your 25× FIRE Target",
+      "prompt": "If your monthly living expenses are ₹60,000 today, what is your standard 25× FIRE number in today's rupees?",
+      "metric": "primary",
+      "unit": "currency",
+      "slider": {
+        "min": 5000000,
+        "max": 30000000,
+        "step": 500000,
+        "defaultValue": 12000000,
+        "snapPills": [
+          { "label": "₹1.00 Cr", "value": 10000000 },
+          { "label": "₹1.50 Cr", "value": 15000000 },
+          { "label": "₹1.80 Cr", "value": 18000000 },
+          { "label": "₹2.50 Cr", "value": 25000000 }
+        ]
+      },
+      "inputs": { "age": 30, "expense": 60000, "corpus": 2000000, "sip": 50000, "rate": 12, "inflation": 6 },
+      "actualValue": 18000000,
+      "tolerancePct": 10,
+      "revealHeadline": "₹1.80 Crore (25 × ₹7.20 Lakh/year)!",
+      "explanation": "At a 4% safe withdrawal rate, 25× annual expenses funds ₹60k/month indefinitely in real terms.",
+      "xp": 25
+    },
+    {
+      "id": "guess-cagr-250k",
+      "category": "trading",
+      "calcSlug": "cagr",
+      "title": "2.5× In Five Years",
+      "prompt": "An investment grows from ₹1 Lakh to ₹2.5 Lakh in 5 years (+150% total). What is its annualized CAGR?",
+      "metric": "primary",
+      "unit": "percent",
+      "slider": {
+        "min": 5,
+        "max": 35,
+        "step": 1,
+        "defaultValue": 15,
+        "snapPills": [
+          { "label": "12%", "value": 12 },
+          { "label": "20%", "value": 20 },
+          { "label": "25%", "value": 25 },
+          { "label": "30%", "value": 30 }
+        ]
+      },
+      "inputs": { "initial": 100000, "final": 250000, "years": 5 },
+      "actualValue": 20,
+      "tolerancePct": 12,
+      "revealHeadline": "20% CAGR (not 150% ÷ 5 = 30%)!",
+      "explanation": "Simple division ignores compounding: 20.11% compounded yearly turns ₹1 L into ₹2.5 L in 5 years.",
+      "xp": 25
+    },
+    {
+      "id": "guess-inflation-20y",
+      "category": "other",
+      "calcSlug": "inflation",
+      "title": "Silent Purchasing Power Drift",
+      "prompt": "Something costing ₹1,00,000 today faces 6% annual inflation for 20 years. What will it cost then?",
+      "metric": "primary",
+      "unit": "currency",
+      "slider": {
+        "min": 120000,
+        "max": 500000,
+        "step": 10000,
+        "defaultValue": 220000,
+        "snapPills": [
+          { "label": "₹2.20 L", "value": 220000 },
+          { "label": "₹2.80 L", "value": 280000 },
+          { "label": "₹3.20 L", "value": 320000 },
+          { "label": "₹4.20 L", "value": 420000 }
+        ]
+      },
+      "inputs": { "price": 100000, "rate": 6, "years": 20 },
+      "actualValue": 320714,
+      "tolerancePct": 12,
+      "revealHeadline": "₹3,20,714 — over 3.2× today's price!",
+      "explanation": "Even moderate 6% inflation compounds relentlessly: prices more than triple in 20 years.",
+      "xp": 25
+    }
+  ],
+  "myths": [
+    {
+      "id": "myth-sip-double-time",
+      "category": "investment",
+      "calcSlug": "sip",
+      "format": "myth_fact",
+      "hook": "Doubling a ₹10k/mo SIP from 10 years to 20 years at 12% p.a. simply doubles your final wealth.",
+      "choices": [
+        { "id": "myth", "label": "Myth", "sublabel": "Compounding explodes late" },
+        { "id": "fact", "label": "Fact", "sublabel": "It scales linearly" }
+      ],
+      "correctChoiceId": "myth",
+      "verdictTitle": "Busted — it grows 4.3×, not 2×!",
+      "explanation": "10 years gives ₹23.2 L, while 20 years reaches ₹99.9 L. Over 76% of the final corpus is pure returns.",
+      "proofInputs": { "monthly": 10000, "rate": 12, "years": 20 },
+      "xp": 15
+    },
+    {
+      "id": "myth-early-vs-late",
+      "category": "investment",
+      "calcSlug": "lumpsum",
+      "format": "versus",
+      "hook": "At 12% p.a., which ₹1 Lakh lumpsum ends up larger?",
+      "choices": [
+        { "id": "a", "label": "20-Year Hold", "sublabel": "₹1 L left untouched for 20 yrs" },
+        { "id": "b", "label": "Double Money, Half Time", "sublabel": "₹2 L left for 10 yrs" }
+      ],
+      "correctChoiceId": "a",
+      "verdictTitle": "20-Year Hold wins (₹9.65 L vs. ₹6.21 L)!",
+      "explanation": "Time in the exponent beats doubling starting capital: ₹1 L for 20 yrs hits ₹9.65 L vs ₹6.21 L for ₹2 L over 10 yrs.",
+      "proofInputs": { "principal": 100000, "rate": 12, "years": 20 },
+      "xp": 15
+    },
+    {
+      "id": "myth-cc-mindue",
+      "category": "loan",
+      "calcSlug": "credit-card-emi",
+      "format": "myth_fact",
+      "hook": "Paying the 5% minimum due on a ₹1 L credit card at 36% APR clears it in around 2 years.",
+      "choices": [
+        { "id": "myth", "label": "Myth", "sublabel": "It drags out much longer" },
+        { "id": "fact", "label": "Fact", "sublabel": "Cleared in ~24 months" }
+      ],
+      "correctChoiceId": "myth",
+      "verdictTitle": "Busted — it takes 105 months (8.75 years)!",
+      "explanation": "Because 5% shrinks as the balance drops, minimum-due payments cost ₹1.36 L in interest on a ₹1 L bill.",
+      "proofInputs": { "balance": 100000, "rate": 36, "payment": 10000 },
+      "xp": 15
+    },
+    {
+      "id": "myth-flat-rate-equal",
+      "category": "loan",
+      "calcSlug": "flat-vs-reducing",
+      "format": "myth_fact",
+      "hook": "A 10% flat-rate car loan costs roughly the same EMI as a 10% reducing-balance loan.",
+      "choices": [
+        { "id": "myth", "label": "Myth", "sublabel": "Flat rate charges much more" },
+        { "id": "fact", "label": "Fact", "sublabel": "Same rate means same EMI" }
+      ],
+      "correctChoiceId": "myth",
+      "verdictTitle": "Busted — flat rate costs ₹3,753/mo more on ₹10 L!",
+      "explanation": "Flat interest ignores monthly principal repayments, making a 10% flat quote behave like ~18% reducing.",
+      "proofInputs": { "principal": 1000000, "rate": 10, "years": 5 },
+      "xp": 15
+    },
+    {
+      "id": "myth-ltcg-125k",
+      "category": "tax",
+      "calcSlug": "capital-gains",
+      "format": "myth_fact",
+      "hook": "Under FY26 equity LTCG rules, you pay 12.5% tax on the entire capital gain from rupee one.",
+      "choices": [
+        { "id": "myth", "label": "Myth", "sublabel": "First ₹1.25 L is exempt" },
+        { "id": "fact", "label": "Fact", "sublabel": "Tax applies from rupee one" }
+      ],
+      "correctChoiceId": "myth",
+      "verdictTitle": "Busted — the first ₹1.25 Lakh LTCG is exempt!",
+      "explanation": "Holding listed equity 12+ months shields ₹1.25 L of gains before the 12.5% rate + 4% cess applies.",
+      "proofInputs": { "buy": 500000, "sell": 800000, "months": 18, "equity": 1 },
+      "xp": 15
+    },
+    {
+      "id": "myth-gst-inclusive",
+      "category": "tax",
+      "calcSlug": "gst",
+      "format": "myth_fact",
+      "hook": "If an item's MRP is ₹11,800 (18% GST inclusive), the GST inside it is 18% of ₹11,800 = ₹2,124.",
+      "choices": [
+        { "id": "myth", "label": "Myth", "sublabel": "Base price is ₹10,000, GST ₹1,800" },
+        { "id": "fact", "label": "Fact", "sublabel": "GST is ₹2,124" }
+      ],
+      "correctChoiceId": "myth",
+      "verdictTitle": "Busted — GST inside ₹11,800 is ₹1,800!",
+      "explanation": "Inclusive GST divides by 1.18 to find the ₹10,000 base price first; multiplying ₹11,800 by 18% overcounts tax.",
+      "proofInputs": { "amount": 11800, "rate": 18, "inclusive": 1 },
+      "xp": 15
+    },
+    {
+      "id": "myth-ppf-extension",
+      "category": "retirement",
+      "calcSlug": "ppf",
+      "format": "versus",
+      "hook": "Putting ₹1.5 L/yr in PPF @ 7.1% builds ₹40.7 L in 15 years. What does extending to 25 years reach?",
+      "choices": [
+        { "id": "a", "label": "~₹68 Lakh", "sublabel": "Steady linear growth" },
+        { "id": "b", "label": "~₹1.03 Crore", "sublabel": "Crosses ₹1 Cr tax-free" }
+      ],
+      "correctChoiceId": "b",
+      "verdictTitle": "₹1.03 Crore — years 16–25 add ₹62.4 Lakh!",
+      "explanation": "Extending PPF for two 5-year blocks lets the ₹40.7 L base compound while you add ₹15 L more.",
+      "proofInputs": { "yearly": 150000, "rate": 7.1, "years": 25 },
+      "xp": 15
+    },
+    {
+      "id": "myth-nps-10y-delay",
+      "category": "retirement",
+      "calcSlug": "nps",
+      "format": "versus",
+      "hook": "Starting ₹10k/mo NPS @ 10% at age 25 vs. waiting until age 35 (retiring at 60) cuts your final corpus by…",
+      "choices": [
+        { "id": "a", "label": "~28% smaller", "sublabel": "Lost 10 yrs of contributions" },
+        { "id": "b", "label": "~65% smaller", "sublabel": "₹3.83 Cr drops to ₹1.34 Cr" }
+      ],
+      "correctChoiceId": "b",
+      "verdictTitle": "Spot On — waiting 10 years wipes out 65%!",
+      "explanation": "Those first 10 years (₹12 L invested) drive ₹2.49 Cr of the difference at age 60.",
+      "proofInputs": { "monthly": 10000, "rate": 10, "age": 25, "retireAge": 60 },
+      "xp": 15
+    },
+    {
+      "id": "myth-stock-average",
+      "category": "trading",
+      "calcSlug": "stock-average",
+      "format": "myth_fact",
+      "hook": "If a stock drops 50% (₹500 → ₹250), buying an equal number of shares cuts your breakeven to ₹375, not ₹250.",
+      "choices": [
+        { "id": "myth", "label": "Myth", "sublabel": "It drops below ₹300" },
+        { "id": "fact", "label": "Fact", "sublabel": "Weighted average is ₹375" }
+      ],
+      "correctChoiceId": "fact",
+      "verdictTitle": "True — equal quantities split the gap at ₹375!",
+      "explanation": "To pull your average closer to ₹250, you must buy significantly more shares in the second tranche.",
+      "proofInputs": { "q1": 50, "p1": 500, "q2": 50, "p2": 250 },
+      "xp": 15
+    },
+    {
+      "id": "myth-cagr-math",
+      "category": "trading",
+      "calcSlug": "cagr",
+      "format": "myth_fact",
+      "hook": "If a portfolio doubles (+100%) in 5 years, its annualized CAGR is 20% per year.",
+      "choices": [
+        { "id": "myth", "label": "Myth", "sublabel": "Compounding lowers it to 14.87%" },
+        { "id": "fact", "label": "Fact", "sublabel": "100% ÷ 5 years = 20%" }
+      ],
+      "correctChoiceId": "myth",
+      "verdictTitle": "Busted — doubling in 5 years is 14.87% CAGR!",
+      "explanation": "Because gains earn gains each year, 14.87% p.a. is enough to 2× capital in 5 years (Rule of 72: 72 ÷ 5 ≈ 14.4%).",
+      "proofInputs": { "initial": 100000, "final": 200000, "years": 5 },
+      "xp": 15
+    },
+    {
+      "id": "myth-si-vs-ci",
+      "category": "other",
+      "calcSlug": "compound-interest",
+      "format": "versus",
+      "hook": "On ₹1 Lakh at 10% for 15 years, how much more does Compound Interest pay than Simple Interest?",
+      "choices": [
+        { "id": "a", "label": "+₹50,000 more", "sublabel": "Modest difference" },
+        { "id": "b", "label": "+₹1.68 Lakh more", "sublabel": "₹4.18 L vs. ₹2.50 L" }
+      ],
+      "correctChoiceId": "b",
+      "verdictTitle": "₹4.18 L vs. ₹2.50 L — compounding wins by ₹1.68 L!",
+      "explanation": "Simple interest only earns ₹10k/yr flat, while compounding reinvests every rupee of interest.",
+      "proofInputs": { "principal": 100000, "rate": 10, "years": 15, "freq": 1 },
+      "xp": 15
+    },
+    {
+      "id": "myth-fd-freq",
+      "category": "other",
+      "calcSlug": "fd",
+      "format": "myth_fact",
+      "hook": "A 7% FD compounded quarterly yields the exact same maturity as a 7% FD compounded annually.",
+      "choices": [
+        { "id": "myth", "label": "Myth", "sublabel": "Quarterly compounding earns more" },
+        { "id": "fact", "label": "Fact", "sublabel": "7% p.a. means identical payout" }
+      ],
+      "correctChoiceId": "myth",
+      "verdictTitle": "Busted — quarterly compounding pays more!",
+      "explanation": "Interest credited every quarter earns interest for the remaining quarters, raising effective annual yield above 7%.",
+      "proofInputs": { "principal": 1000000, "rate": 7, "years": 5, "freq": 4 },
+      "xp": 15
+    }
+  ],
+  "missions": [
+    {
+      "id": "mission-sip-crore",
+      "category": "investment",
+      "calcSlug": "sip",
+      "title": "Build Your First ₹1 Crore",
+      "story": "You start at ₹10k/mo @ 12% for 15 yrs (₹50.5 L). Use the sliders to cross ₹1 Crore maturity.",
+      "goalLabel": "Reach Projected Corpus ≥ ₹1,00,00,000",
+      "startInputs": { "monthly": 10000, "rate": 12, "years": 15 },
+      "focusFields": ["monthly", "years"],
+      "target": { "metric": "primary", "op": "gte", "value": 10000000 },
+      "hint": {
+        "label": "Nudge: ₹15k/mo for 20 yrs",
+        "applyInputs": { "monthly": 15000, "rate": 12, "years": 20 }
+      },
+      "takeaway": "Time and steady monthly increments push a modest SIP past the ₹1 Cr milestone.",
+      "xp": 30
+    },
+    {
+      "id": "mission-stepup-boost",
+      "category": "investment",
+      "calcSlug": "step-up-sip",
+      "title": "Unlock Step-Up Magic",
+      "story": "Keep ₹10,000/mo @ 12% for 15 yrs (currently ₹50.5 L at 0% step-up). Raise annual step-up to hit ₹1 Crore.",
+      "goalLabel": "Reach Step-Up Corpus ≥ ₹1,00,00,000",
+      "startInputs": { "monthly": 10000, "stepUp": 0, "rate": 12, "years": 15 },
+      "focusFields": ["stepUp"],
+      "target": { "metric": "primary", "op": "gte", "value": 10000000 },
+      "hint": {
+        "label": "Nudge: Set 15% annual step-up",
+        "applyInputs": { "monthly": 10000, "stepUp": 15, "rate": 12, "years": 15 }
+      },
+      "takeaway": "A 15% annual SIP step-up turns ₹50.5 L into ₹1.18 Cr in the exact same 15 years.",
+      "xp": 30
+    },
+    {
+      "id": "mission-goal-sip",
+      "category": "investment",
+      "calcSlug": "goal-sip",
+      "title": "Tame Your Goal SIP",
+      "story": "Targeting ₹1 Crore in 10 yrs demands ₹43k/mo. Stretch the horizon until required SIP drops to ₹15k or less.",
+      "goalLabel": "Reduce Required Monthly SIP ≤ ₹15,000",
+      "startInputs": { "target": 10000000, "rate": 12, "years": 10, "inflation": 0 },
+      "focusFields": ["years"],
+      "target": { "metric": "primary", "op": "lte", "value": 15000 },
+      "hint": {
+        "label": "Nudge: Extend horizon to 20 yrs",
+        "applyInputs": { "target": 10000000, "rate": 12, "years": 20, "inflation": 0 }
+      },
+      "takeaway": "Starting 10 years earlier slashes the monthly effort for ₹1 Crore from ₹43k to ₹10k.",
+      "xp": 30
+    },
+    {
+      "id": "mission-spend-invest",
+      "category": "investment",
+      "calcSlug": "spend-vs-invest",
+      "title": "The 25-Year Opportunity Test",
+      "story": "₹5k/mo of impulse spends over 15 yrs costs ₹25.2 L in missed wealth. See what happens if that habit lasts 25+ years.",
+      "goalLabel": "Reach Opportunity Cost ≥ ₹80,00,000",
+      "startInputs": { "monthly": 5000, "rate": 12, "years": 15, "inflation": 6 },
+      "focusFields": ["years", "monthly"],
+      "target": { "metric": "primary", "op": "gte", "value": 8000000 },
+      "hint": {
+        "label": "Nudge: Stretch horizon to 25 yrs",
+        "applyInputs": { "monthly": 5000, "rate": 12, "years": 25, "inflation": 6 }
+      },
+      "takeaway": "Redirecting just ₹5k/mo over 25 years creates ₹94.9 L in nominal compounding wealth.",
+      "xp": 30
+    },
+    {
+      "id": "mission-home-loan",
+      "category": "loan",
+      "calcSlug": "home-loan-emi",
+      "title": "Slash Home Loan Interest",
+      "story": "A ₹50 L loan @ 8.5% for 20 yrs costs ₹54.1 L in interest alone. Cut total interest down to ₹40 L or below.",
+      "goalLabel": "Reduce Total Interest ≤ ₹40,00,000",
+      "startInputs": { "principal": 5000000, "rate": 8.5, "years": 20 },
+      "focusFields": ["years", "rate"],
+      "target": { "metric": "donutSecondary", "op": "lte", "value": 4000000 },
+      "hint": {
+        "label": "Nudge: Trim tenure to 15 years",
+        "applyInputs": { "principal": 5000000, "rate": 8.5, "years": 15 }
+      },
+      "takeaway": "Cutting 5 years off tenure adds only ~₹5.8k to EMI while saving ₹15.5 L in interest.",
+      "xp": 30
+    },
+    {
+      "id": "mission-loan-prepay",
+      "category": "loan",
+      "calcSlug": "loan-prepayment",
+      "title": "Save ₹25 Lakh With Prepayments",
+      "story": "Your ₹50 L loan currently has ₹0 prepayment. Combine extra monthly EMI and/or lump sum to save ≥ ₹25 Lakh.",
+      "goalLabel": "Reach Total Interest Saved ≥ ₹25,00,000",
+      "startInputs": { "principal": 5000000, "rate": 8.5, "years": 20, "extra": 0, "lump": 0 },
+      "focusFields": ["extra", "lump"],
+      "target": { "metric": "primary", "op": "gte", "value": 2500000 },
+      "hint": {
+        "label": "Nudge: +₹10k/mo extra & ₹2L lump sum",
+        "applyInputs": { "principal": 5000000, "rate": 8.5, "years": 20, "extra": 10000, "lump": 200000 }
+      },
+      "takeaway": "Prepayments hit principal directly, compounding your interest savings in reverse.",
+      "xp": 30
+    },
+    {
+      "id": "mission-cc-escape",
+      "category": "loan",
+      "calcSlug": "credit-card-emi",
+      "title": "Crush Credit Card Interest",
+      "story": "Paying ₹5k/mo on a ₹1 L card (36% APR) still leaves high interest. Boost your fixed payment to save ₹1.20 L+ vs min-due.",
+      "goalLabel": "Reach Interest Saved ≥ ₹1,20,000",
+      "startInputs": { "balance": 100000, "rate": 36, "payment": 5000 },
+      "focusFields": ["payment"],
+      "target": { "metric": "primary", "op": "gte", "value": 120000 },
+      "hint": {
+        "label": "Nudge: Pay ₹15,000/mo fixed",
+        "applyInputs": { "balance": 100000, "rate": 36, "payment": 15000 }
+      },
+      "takeaway": "Aggressive fixed payments wipe out 36% APR debt in 8 months and save ₹1.23 L vs. min-due.",
+      "xp": 30
+    },
+    {
+      "id": "mission-income-tax",
+      "category": "tax",
+      "calcSlug": "income-tax",
+      "title": "Beat FY26 New Regime",
+      "story": "At ₹18 L income, FY26 New Regime charges ₹1,50,800. Raise Old Regime deductions to bring optimal tax ≤ ₹1,35,000.",
+      "goalLabel": "Reduce Best Regime Tax ≤ ₹1,35,000",
+      "startInputs": { "income": 1800000, "deductions": 200000 },
+      "focusFields": ["deductions"],
+      "target": { "metric": "primary", "op": "lte", "value": 135000 },
+      "hint": {
+        "label": "Nudge: Claim ₹7.5 L Old Regime deductions",
+        "applyInputs": { "income": 1800000, "deductions": 750000 }
+      },
+      "takeaway": "At ₹18 L gross, Old Regime needs ~₹7.5 L in deductions (80C + HRA + 80D + NPS) to beat FY26 New Regime.",
+      "xp": 30
+    },
+    {
+      "id": "mission-capital-gains",
+      "category": "tax",
+      "calcSlug": "capital-gains",
+      "title": "Halve Your Stock Tax Bill",
+      "story": "Selling ₹10 L equity (bought for ₹5 L) at 6 months triggers ₹1,04,000 STCG tax. Cut tax ≤ ₹50,000.",
+      "goalLabel": "Reduce Capital Gains Tax ≤ ₹50,000",
+      "startInputs": { "buy": 500000, "sell": 1000000, "months": 6, "equity": 1 },
+      "focusFields": ["months"],
+      "target": { "metric": "primary", "op": "lte", "value": 50000 },
+      "hint": {
+        "label": "Nudge: Hold 18 months for LTCG",
+        "applyInputs": { "buy": 500000, "sell": 1000000, "months": 18, "equity": 1 }
+      },
+      "takeaway": "Crossing 12 months turns 20% STCG into 12.5% LTCG with a ₹1.25 L exemption—saving ₹55,250!",
+      "xp": 30
+    },
+    {
+      "id": "mission-fire-target",
+      "category": "retirement",
+      "calcSlug": "fire",
+      "title": "Engineer a Leaner FIRE Target",
+      "story": "At ₹80k/mo expense, your FIRE target is ₹2.40 Cr. Adjust monthly expenses to drop the FIRE number ≤ ₹1.60 Cr.",
+      "goalLabel": "Reduce FIRE Number ≤ ₹1,60,00,000",
+      "startInputs": { "age": 30, "expense": 80000, "corpus": 2000000, "sip": 50000, "rate": 12, "inflation": 6 },
+      "focusFields": ["expense"],
+      "target": { "metric": "primary", "op": "lte", "value": 16000000 },
+      "hint": {
+        "label": "Nudge: Set monthly expenses to ₹50k",
+        "applyInputs": { "age": 30, "expense": 50000, "corpus": 2000000, "sip": 50000, "rate": 12, "inflation": 6 }
+      },
+      "takeaway": "Every ₹10k trimmed from monthly expenses cuts ₹30 Lakh off your 25× FIRE target.",
+      "xp": 30
+    },
+    {
+      "id": "mission-cagr-target",
+      "category": "trading",
+      "calcSlug": "cagr",
+      "title": "Hit 14%+ Compounded Growth",
+      "story": "₹1 L doubling to ₹2 L in 10 yrs is only 7.18% CAGR. Adjust final value or duration to reach ≥ 14% CAGR.",
+      "goalLabel": "Reach Annualized CAGR ≥ 14%",
+      "startInputs": { "initial": 100000, "final": 200000, "years": 10 },
+      "focusFields": ["final", "years"],
+      "target": { "metric": "primary", "op": "gte", "value": 14 },
+      "hint": {
+        "label": "Nudge: Reach ₹4 Lakh in 10 years",
+        "applyInputs": { "initial": 100000, "final": 400000, "years": 10 }
+      },
+      "takeaway": "14.87% CAGR requires doubling every 5 years (4× in 10 years).",
+      "xp": 30
+    },
+    {
+      "id": "mission-inflation-tame",
+      "category": "other",
+      "calcSlug": "inflation",
+      "title": "Beat Price Escalation",
+      "story": "A ₹2 L goal 20 years away at 7% inflation balloons to ₹7.74 L. Pull timeline or rate to keep future cost ≤ ₹4.50 L.",
+      "goalLabel": "Keep Future Cost ≤ ₹4,50,000",
+      "startInputs": { "price": 200000, "rate": 7, "years": 20 },
+      "focusFields": ["years", "rate"],
+      "target": { "metric": "primary", "op": "lte", "value": 450000 },
+      "hint": {
+        "label": "Nudge: Fund the goal in 10 years",
+        "applyInputs": { "price": 200000, "rate": 7, "years": 10 }
+      },
+      "takeaway": "Funding major goals earlier avoids the steepest part of the inflation curve.",
+      "xp": 30
+    }
+  ],
+  "insights": [
+    {
+      "id": "aha-sip",
+      "calcSlug": "sip",
+      "category": "investment",
+      "prompt": "See why time beats capital: double horizon from 10 to 20 years on ₹10k/mo.",
+      "actionLabel": "Try 20 Years →",
+      "applyInputs": { "monthly": 10000, "rate": 12, "years": 20 },
+      "takeaway": "Corpus jumps 4.3× (₹23.2 L → ₹99.9 L) while invested cash only doubles.",
+      "xp": 10
+    },
+    {
+      "id": "aha-step-up-sip",
+      "calcSlug": "step-up-sip",
+      "category": "investment",
+      "prompt": "Compare a flat 0% SIP vs. bumping it by 15% yearly alongside salary hikes.",
+      "actionLabel": "Apply 15% Step-Up →",
+      "applyInputs": { "monthly": 10000, "stepUp": 15, "rate": 12, "years": 15 },
+      "takeaway": "A 15% annual step-up turns ₹50.5 L into ₹1.18 Cr in 15 years.",
+      "xp": 10
+    },
+    {
+      "id": "aha-lumpsum",
+      "calcSlug": "lumpsum",
+      "category": "investment",
+      "prompt": "Watch ₹1 Lakh multiply across two decades at 12% p.a.",
+      "actionLabel": "Jump to 20 Years →",
+      "applyInputs": { "principal": 100000, "rate": 12, "years": 20 },
+      "takeaway": "Doubling holding time from 10 to 20 years lifts ₹3.11 L to ₹9.65 L.",
+      "xp": 10
+    },
+    {
+      "id": "aha-fd",
+      "calcSlug": "fd",
+      "category": "investment",
+      "prompt": "Notice how monthly vs. annual compounding nudges effective yield on ₹10 L.",
+      "actionLabel": "Test ₹10L Monthly →",
+      "applyInputs": { "principal": 1000000, "rate": 7.5, "years": 5, "freq": 12 },
+      "takeaway": "More frequent compounding raises maturity at the exact same headline FD rate.",
+      "xp": 10
+    },
+    {
+      "id": "aha-ppf",
+      "calcSlug": "ppf",
+      "category": "investment",
+      "prompt": "Unlock the 25-year PPF extension trick to see tax-free wealth explode.",
+      "actionLabel": "Extend to 25 Years →",
+      "applyInputs": { "yearly": 150000, "rate": 7.1, "years": 25 },
+      "takeaway": "Extending PPF for two 5-year blocks lifts ₹40.7 L past ₹1.03 Cr tax-free.",
+      "xp": 10
+    },
+    {
+      "id": "aha-rd",
+      "calcSlug": "rd",
+      "category": "investment",
+      "prompt": "Stretch an RD from 5 to 10 years to see quarterly compounding kick in.",
+      "actionLabel": "Try 10-Year RD →",
+      "applyInputs": { "monthly": 10000, "rate": 7, "years": 10 },
+      "takeaway": "10 years of ₹10k/mo builds ₹17.3 L with ₹5.3 L in bank interest.",
+      "xp": 10
+    },
+    {
+      "id": "aha-ssy",
+      "calcSlug": "ssy",
+      "category": "investment",
+      "prompt": "See why SSY stops taking deposits at year 15 while interest keeps compounding.",
+      "actionLabel": "Preview Full 21y →",
+      "applyInputs": { "yearly": 150000, "rate": 8.2, "years": 21 },
+      "takeaway": "₹22.5 L deposited over 15 years compounds tax-free to ₹69.3 L by year 21.",
+      "xp": 10
+    },
+    {
+      "id": "aha-epf",
+      "calcSlug": "epf",
+      "category": "investment",
+      "prompt": "Check what 30 years of uninterrupted EPF compounding produces vs. withdrawing early.",
+      "actionLabel": "Test 30-Year Horizon →",
+      "applyInputs": { "monthly": 15000, "rate": 8.25, "years": 30 },
+      "takeaway": "Leaving EPF untouched for 30 years reaches ₹2.29 Cr+ at 8.25%.",
+      "xp": 10
+    },
+    {
+      "id": "aha-nsc",
+      "calcSlug": "nsc",
+      "category": "investment",
+      "prompt": "Preview a ₹5 Lakh 5-year NSC lock-in for fixed Section 80C planning.",
+      "actionLabel": "Try ₹5L NSC →",
+      "applyInputs": { "principal": 500000, "rate": 7.7 },
+      "takeaway": "NSC compounds annually and pays out ₹7.25 L at maturity in year 5.",
+      "xp": 10
+    },
+    {
+      "id": "aha-swp",
+      "calcSlug": "swp",
+      "category": "investment",
+      "prompt": "Can a ₹50 Lakh corpus pay ₹30k/mo for 15 years and still grow?",
+      "actionLabel": "Test ₹50L SWP →",
+      "applyInputs": { "principal": 5000000, "withdrawal": 30000, "rate": 9, "years": 15 },
+      "takeaway": "When withdrawal rate stays below portfolio return, principal keeps growing!",
+      "xp": 10
+    },
+    {
+      "id": "aha-mf-returns",
+      "calcSlug": "mf-returns",
+      "category": "investment",
+      "prompt": "See how 15% equity CAGR performs over a full 10-year market cycle.",
+      "actionLabel": "Test 10y @ 15% →",
+      "applyInputs": { "principal": 250000, "rate": 15, "years": 10 },
+      "takeaway": "15% CAGR turns ₹2.5 L into ₹10.1 L (+304% absolute return) in 10 years.",
+      "xp": 10
+    },
+    {
+      "id": "aha-goal-sip",
+      "calcSlug": "goal-sip",
+      "category": "investment",
+      "prompt": "Turn on 6% inflation on your ₹50 L goal to see the real SIP required.",
+      "actionLabel": "Add 6% Inflation →",
+      "applyInputs": { "target": 5000000, "rate": 12, "years": 10, "inflation": 6 },
+      "takeaway": "6% inflation pushes a ₹50 L goal to ₹89.5 L, nearly doubling the required SIP.",
+      "xp": 10
+    },
+    {
+      "id": "aha-spend-vs-invest",
+      "calcSlug": "spend-vs-invest",
+      "category": "investment",
+      "prompt": "See what ₹6,000/month of small impulse spends costs over 20 years.",
+      "actionLabel": "Check 20-Yr Cost →",
+      "applyInputs": { "monthly": 6000, "rate": 12, "years": 20, "inflation": 6 },
+      "takeaway": "₹14.4 L in cumulative spending has an opportunity cost of ₹59.9 L at 12%.",
+      "xp": 10
+    },
+    {
+      "id": "aha-emi",
+      "calcSlug": "emi",
+      "category": "loan",
+      "prompt": "Compare a 7-year vs. 5-year loan to see how tenure quietly inflates interest.",
+      "actionLabel": "Test 10-Yr Tenure →",
+      "applyInputs": { "principal": 1000000, "rate": 10, "years": 10 },
+      "takeaway": "Doubling tenure from 5 to 10 years cuts EMI by ₹8k/mo but more than doubles interest.",
+      "xp": 10
+    },
+    {
+      "id": "aha-home-loan-emi",
+      "calcSlug": "home-loan-emi",
+      "category": "loan",
+      "prompt": "See how dropping home loan tenure from 20 to 15 years slashes total interest.",
+      "actionLabel": "Try 15-Year Tenure →",
+      "applyInputs": { "principal": 5000000, "rate": 8.5, "years": 15 },
+      "takeaway": "Cutting 5 years saves ₹15.51 L in interest on a ₹50 L loan!",
+      "xp": 10
+    },
+    {
+      "id": "aha-car-loan-emi",
+      "calcSlug": "car-loan-emi",
+      "category": "loan",
+      "prompt": "Check why a shorter 3-year auto loan keeps total interest under 15% of car price.",
+      "actionLabel": "Try 3-Year Auto Loan →",
+      "applyInputs": { "principal": 800000, "rate": 9.2, "years": 3 },
+      "takeaway": "A 3-year tenure saves over ₹80k in interest vs. a 5-year car loan.",
+      "xp": 10
+    },
+    {
+      "id": "aha-flat-vs-reducing",
+      "calcSlug": "flat-vs-reducing",
+      "category": "loan",
+      "prompt": "Test a ₹10 Lakh loan at 10% to see the real cost difference of flat rates.",
+      "actionLabel": "Compare on ₹10L →",
+      "applyInputs": { "principal": 1000000, "rate": 10, "years": 5 },
+      "takeaway": "A 10% flat loan costs ₹3,753 more every single month than 10% reducing.",
+      "xp": 10
+    },
+    {
+      "id": "aha-loan-prepayment",
+      "calcSlug": "loan-prepayment",
+      "category": "loan",
+      "prompt": "See what +₹10k extra EMI + ₹2L lump sum does to a ₹50 L home loan.",
+      "actionLabel": "Apply Prepay Combo →",
+      "applyInputs": { "principal": 5000000, "rate": 8.5, "years": 20, "extra": 10000, "lump": 200000 },
+      "takeaway": "This combo saves ₹25.08 L in interest and clears the loan years ahead of schedule.",
+      "xp": 10
+    },
+    {
+      "id": "aha-credit-card-emi",
+      "calcSlug": "credit-card-emi",
+      "category": "loan",
+      "prompt": "Double fixed payment from ₹10k to ₹15k/mo to crush 36% APR card debt.",
+      "actionLabel": "Try ₹15k/mo Fixed →",
+      "applyInputs": { "balance": 100000, "rate": 36, "payment": 15000 },
+      "takeaway": "Paying ₹15k/mo finishes in 8 months and saves ₹1.23 L vs. 5% min-due.",
+      "xp": 10
+    },
+    {
+      "id": "aha-buy-vs-rent",
+      "calcSlug": "buy-vs-rent",
+      "category": "loan",
+      "prompt": "Flip property appreciation to 9% vs. 6% to watch the Buy vs. Rent verdict swing.",
+      "actionLabel": "Test 9% Appreciation →",
+      "applyInputs": { "price": 10000000, "rent": 30000, "loanRate": 8.5, "appreciation": 9, "sipRate": 12, "years": 20 },
+      "takeaway": "Home-buying wealth is highly sensitive to long-term property appreciation vs. rent-surplus SIPs.",
+      "xp": 10
+    },
+    {
+      "id": "aha-income-tax",
+      "calcSlug": "income-tax",
+      "category": "tax",
+      "prompt": "Check the FY26 break-even: test ₹6.5 L Old Regime deductions on ₹15 L income.",
+      "actionLabel": "Test ₹6.5L Deductions →",
+      "applyInputs": { "income": 1500000, "deductions": 650000 },
+      "takeaway": "At ₹15 L salary, you need over ₹6 L in deductions for Old Regime to beat FY26 New Regime.",
+      "xp": 10
+    },
+    {
+      "id": "aha-gst",
+      "calcSlug": "gst",
+      "category": "tax",
+      "prompt": "Switch to Inclusive mode on ₹11,800 to extract the exact embedded CGST + SGST.",
+      "actionLabel": "Extract Inclusive GST →",
+      "applyInputs": { "amount": 11800, "rate": 18, "inclusive": 1 },
+      "takeaway": "Inclusive extraction divides by 1.18 to isolate ₹10,000 base and ₹1,800 GST.",
+      "xp": 10
+    },
+    {
+      "id": "aha-hra",
+      "calcSlug": "hra",
+      "category": "tax",
+      "prompt": "See how moving from Non-Metro (40%) to Metro (50%) unlocks full HRA exemption.",
+      "actionLabel": "Switch to Metro 50% →",
+      "applyInputs": { "basic": 600000, "hra": 240000, "rent": 360000, "metro": 1 },
+      "takeaway": "When rent exceeds 10% of basic by enough, Metro status protects up to 50% of basic.",
+      "xp": 10
+    },
+    {
+      "id": "aha-tds",
+      "calcSlug": "tds",
+      "category": "tax",
+      "prompt": "Compare 10% professional TDS (Sec 194J) vs. 2% contractor TDS on ₹5 Lakh.",
+      "actionLabel": "Test ₹5L @ 2% →",
+      "applyInputs": { "gross": 500000, "rate": 2 },
+      "takeaway": "Correct TDS classification keeps ₹40,000 more cash in hand upfront on a ₹5 L invoice.",
+      "xp": 10
+    },
+    {
+      "id": "aha-capital-gains",
+      "calcSlug": "capital-gains",
+      "category": "tax",
+      "prompt": "Compare selling equity at 6 months (STCG) vs. holding past 12 months (LTCG).",
+      "actionLabel": "Test 6-Mo STCG →",
+      "applyInputs": { "buy": 500000, "sell": 1000000, "months": 6, "equity": 1 },
+      "takeaway": "Selling before 12 months jumps tax on ₹5 L gain from ₹48,750 to ₹1,04,000!",
+      "xp": 10
+    },
+    {
+      "id": "aha-freelance-tax",
+      "calcSlug": "freelance-tax",
+      "category": "tax",
+      "prompt": "Under Sec 44ADA, only 50% of ₹24 L receipts is taxable—see what ₹24 L pays in tax!",
+      "actionLabel": "Check ₹24L Presumptive →",
+      "applyInputs": { "receipts": 2400000, "hours": 30, "weeks": 48 },
+      "takeaway": "50% of ₹24 L is ₹12 L, which qualifies for zero FY26 New Regime business tax!",
+      "xp": 10
+    },
+    {
+      "id": "aha-nps",
+      "calcSlug": "nps",
+      "category": "retirement",
+      "prompt": "Start NPS at age 25 instead of 30 to see 5 extra years of retirement compounding.",
+      "actionLabel": "Start at Age 25 →",
+      "applyInputs": { "monthly": 10000, "rate": 10, "age": 25, "retireAge": 60 },
+      "takeaway": "Starting 5 years earlier grows your NPS corpus from ₹2.28 Cr to ₹3.83 Cr!",
+      "xp": 10
+    },
+    {
+      "id": "aha-retirement",
+      "calcSlug": "retirement",
+      "category": "retirement",
+      "prompt": "Watch how 8% vs. 6% inflation changes the 25× retirement corpus you need.",
+      "actionLabel": "Test 8% Inflation →",
+      "applyInputs": { "age": 30, "retireAge": 60, "expense": 50000, "inflation": 8, "rate": 12 },
+      "takeaway": "Just +2% higher inflation lifts your 30-year retirement corpus target from ₹8.6 Cr to ₹15.1 Cr.",
+      "xp": 10
+    },
+    {
+      "id": "aha-gratuity",
+      "calcSlug": "gratuity",
+      "category": "retirement",
+      "prompt": "Check when gratuity crosses the ₹20 Lakh tax-exempt ceiling at ₹1.5 L Basic+DA.",
+      "actionLabel": "Test 25 Years Service →",
+      "applyInputs": { "salary": 150000, "years": 25 },
+      "takeaway": "Long service pushes gratuity above ₹20 L—only the excess over ₹20 L is taxable.",
+      "xp": 10
+    },
+    {
+      "id": "aha-apy",
+      "calcSlug": "apy",
+      "category": "retirement",
+      "prompt": "Compare joining APY at age 18 vs. age 38 for the same ₹5,000/mo pension.",
+      "actionLabel": "Compare Age 18 →",
+      "applyInputs": { "age": 18, "pension": 5000 },
+      "takeaway": "Joining APY at 18 costs just ₹210/mo vs. over ₹1,100/mo if you join in your late 30s.",
+      "xp": 10
+    },
+    {
+      "id": "aha-fire",
+      "calcSlug": "fire",
+      "category": "retirement",
+      "prompt": "Boost SIP to ₹1 L/mo to watch your FIRE age pull forward by years.",
+      "actionLabel": "Boost SIP to ₹1L →",
+      "applyInputs": { "age": 30, "expense": 60000, "corpus": 2000000, "sip": 100000, "rate": 12, "inflation": 6 },
+      "takeaway": "Raising savings rate accelerates Coast-FIRE and cuts years off full financial independence.",
+      "xp": 10
+    },
+    {
+      "id": "aha-brokerage",
+      "calcSlug": "brokerage",
+      "category": "trading",
+      "prompt": "Flip Delivery to Intraday on ₹5 L to see how STT changes total trade charges.",
+      "actionLabel": "Switch to Intraday →",
+      "applyInputs": { "value": 500000, "rate": 0.03, "intraday": 1 },
+      "takeaway": "Delivery STT is 0.1% while intraday equity sell-side STT is 0.025%—charges shift dramatically.",
+      "xp": 10
+    },
+    {
+      "id": "aha-stock-average",
+      "calcSlug": "stock-average",
+      "category": "trading",
+      "prompt": "Double the second buy quantity (100 shares @ ₹300) to pull your average below ₹400.",
+      "actionLabel": "Buy 100 @ ₹300 →",
+      "applyInputs": { "q1": 50, "p1": 500, "q2": 100, "p2": 300 },
+      "takeaway": "Sizing tranche 2 at 2× shares drops blended cost from ₹500 to ₹367.",
+      "xp": 10
+    },
+    {
+      "id": "aha-cagr",
+      "calcSlug": "cagr",
+      "category": "trading",
+      "prompt": "Check why 2.5× growth in 5 years equals 20% CAGR, not 30%.",
+      "actionLabel": "Test ₹1L → ₹2.5L (5y) →",
+      "applyInputs": { "initial": 100000, "final": 250000, "years": 5 },
+      "takeaway": "Compounding means 20.11% p.a. is enough to multiply capital 2.5× in 5 years.",
+      "xp": 10
+    },
+    {
+      "id": "aha-xirr",
+      "calcSlug": "xirr",
+      "category": "trading",
+      "prompt": "Raise current portfolio value to ₹3,20,000 to see how staggered cashflows boost XIRR.",
+      "actionLabel": "Set Value ₹3.2L →",
+      "applyInputs": { "inv1": 50000, "inv2": 75000, "inv3": 75000, "current": 320000 },
+      "takeaway": "XIRR weights each cashflow by when it entered, giving true money-weighted return.",
+      "xp": 10
+    },
+    {
+      "id": "aha-margin",
+      "calcSlug": "margin",
+      "category": "trading",
+      "prompt": "Test 10× leverage on 200 shares to see how little margin controls ₹1 Lakh exposure.",
+      "actionLabel": "Test 10× Leverage →",
+      "applyInputs": { "qty": 200, "price": 500, "leverage": 10 },
+      "takeaway": "10× leverage amplifies both gains and losses 10-fold relative to your margin capital.",
+      "xp": 10
+    },
+    {
+      "id": "aha-simple-interest",
+      "calcSlug": "simple-interest",
+      "category": "other",
+      "prompt": "Stretch Simple Interest to 20 years @ 10% to see its straight-line growth ceiling.",
+      "actionLabel": "Try 20 Years @ 10% →",
+      "applyInputs": { "principal": 100000, "rate": 10, "years": 20 },
+      "takeaway": "Simple interest earns ₹10k/yr flat (₹3 L total)—zero compounding on past interest.",
+      "xp": 10
+    },
+    {
+      "id": "aha-compound-interest",
+      "calcSlug": "compound-interest",
+      "category": "other",
+      "prompt": "Run the exact same 20 yrs @ 10% here and compare against Simple Interest!",
+      "actionLabel": "Try 20 Years @ 10% →",
+      "applyInputs": { "principal": 100000, "rate": 10, "years": 20, "freq": 1 },
+      "takeaway": "₹1 L reaches ₹6.73 L vs. ₹3.00 L in Simple Interest—more than double!",
+      "xp": 10
+    },
+    {
+      "id": "aha-salary",
+      "calcSlug": "salary",
+      "category": "other",
+      "prompt": "Compare ₹12 L CTC (0% bonus) vs. ₹18 L CTC to see FY26 tax brackets on in-hand pay.",
+      "actionLabel": "Check ₹12L CTC →",
+      "applyInputs": { "ctc": 1200000, "bonus": 0, "pfCap": 1800 },
+      "takeaway": "At ₹12 L fixed CTC, FY26 New Regime rebate leaves zero income tax!",
+      "xp": 10
+    },
+    {
+      "id": "aha-inflation",
+      "calcSlug": "inflation",
+      "category": "other",
+      "prompt": "See what ₹1 Lakh of lifestyle expenses today costs 20 years from now at 6%.",
+      "actionLabel": "Jump to 20 Years →",
+      "applyInputs": { "price": 100000, "rate": 6, "years": 20 },
+      "takeaway": "At 6% annual inflation, costs more than triple to ₹3.21 L in 20 years.",
+      "xp": 10
+    },
+    {
+      "id": "aha-post-office-mis",
+      "calcSlug": "post-office-mis",
+      "category": "other",
+      "prompt": "Max out the ₹15 Lakh joint Post Office MIS limit to check steady monthly income.",
+      "actionLabel": "Try ₹15L Joint Cap →",
+      "applyInputs": { "principal": 1500000, "rate": 7.4 },
+      "takeaway": "₹15 L at 7.4% pays ₹9,250 every month while keeping principal intact for 5 years.",
+      "xp": 10
+    },
+    {
+      "id": "aha-scss",
+      "calcSlug": "scss",
+      "category": "other",
+      "prompt": "Test ₹30 L at 8.2% to inspect the senior citizen quarterly payout ceiling.",
+      "actionLabel": "Check ₹30L @ 8.2% →",
+      "applyInputs": { "principal": 3000000, "rate": 8.2 },
+      "takeaway": "Maxed ₹30 L SCSS pays ₹61,500 per quarter (₹2.46 L/yr) for steady retirement cashflow.",
+      "xp": 10
+    }
+  ]
+}

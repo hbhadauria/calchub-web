@@ -12,6 +12,7 @@ const calculators = JSON.parse(
 );
 
 const extraRoutes = [
+  { slug: 'learn', title: 'Learn & Financial Lab — CalcHub Web' },
   { slug: 'about', title: 'About & Privacy — CalcHub Web' },
   { slug: 'privacy', title: 'About & Privacy — CalcHub Web' },
   { slug: 'android', title: 'Download CalcHub Android App — CalcHub Web' }
