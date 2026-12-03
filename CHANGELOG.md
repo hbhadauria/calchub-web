@@ -4,6 +4,8 @@ All notable changes to CalcHub Web will be documented in this file.
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-03
+
 ### Fixed
 - Added mobile PWA safe-area spacing and a top status-bar shield so headers and scrolled content stay clear of iOS status bars and notches.
 - Updated the Minimal Black theme to render in pure neutral monochrome across UI accents, badges, icons, and charts in both light and dark modes.
