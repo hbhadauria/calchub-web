@@ -180,4 +180,17 @@ describe('Copy, Navigation & Theme hygiene rules', () => {
     expect(aboutTs).toContain('Report Bug ↗');
     expect(aboutTs).toContain('Request Feature ↗');
   });
+
+  it('defaults catalog to popular, renders icon-only theme button, mobile bottom nav, and decluttered about page', () => {
+    expect(mainTs).toContain("let selectedFilter: 'all' | 'popular' | 'favorites' | Category = 'popular';");
+    expect(mainTs).toContain('class="btn theme-icon-btn"');
+    expect(mainTs).toContain('class="mobile-bottom-nav"');
+    expect(mainTs).toContain('data-mobile-nav="calculators"');
+    expect(mainTs).toContain('data-mobile-nav="search"');
+    expect(mainTs).toContain('data-mobile-nav="favorites"');
+    expect(mainTs).toContain('data-mobile-nav="about"');
+    expect(indexHtml).toContain('viewport-fit=cover');
+    expect(aboutTs).not.toContain('CalcHub vs. Traditional Cloud Calculators');
+    expect(aboutTs).toContain('id="privacy-breakdown-details"');
+  });
 });
