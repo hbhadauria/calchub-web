@@ -39,16 +39,38 @@ import {
   onPwaCacheStateChange
 } from './pwa/updater';
 import {
+  clearLearnProgress,
   loadAnalyticsConsent,
   loadFavorites,
+  loadLearnProgress,
   loadThemeSettings,
   saveFavorites,
+  saveLearnProgress,
   saveThemeSettings,
   type CalcHubSkin,
   type GradientMode,
+  type LearnProgress,
   type ThemePolarity,
   type ThemeSettings
 } from './storage/localStore';
+import {
+  computeCategoryMastery,
+  computeLearnSummary,
+  evaluateMission,
+  findInsightForSlug,
+  gradeGuess,
+  LEARN_CATALOG,
+  pickDailySpotlight,
+  type LearnCategory,
+  type LearnMission
+} from './logic/learnEngine';
+import {
+  renderLearnPage,
+  renderMiniRingSvg,
+  type LearnTab,
+  type MissionFilter
+} from './pages/learnPage';
+import { downloadMoneyIqCard } from './ui/moneyIqCard';
 import {
   animateMetric,
   attachCardTilt,
@@ -151,6 +173,18 @@ const activeValues: Record<string, Record<string, number>> = {};
 const lastPrimaryNumeric: Record<string, number> = {};
 const heroSip = { monthly: 10000, rate: 12, years: 10 };
 let lastTrackedPath = '';
+let learnProgress: LearnProgress = loadLearnProgress();
+let learnTab: LearnTab = 'playbooks';
+let learnGuessIndex = 0;
+const learnGuessDrafts: Record<string, number> = {};
+let learnMythIndex = 0;
+let learnMissionFilter: MissionFilter = 'all';
+let learnMissionCategory: 'all' | LearnCategory = 'all';
+let activeMissionId: string | null = null;
+let confirmResetLearn = false;
+const calcNamesBySlug: Record<string, string> = Object.fromEntries(
+  calculators.map((c) => [c.slug, c.name])
+);
 
 function resolveThemePolarity(polarity: ThemePolarity): 'light' | 'dark' {
   return polarity === 'system' ? (systemDarkQuery.matches ? 'dark' : 'light') : polarity;
@@ -186,6 +220,7 @@ function getChartColors(): { primaryColor: string; secondaryColor: string } {
 
 type RouteState =
   | { kind: 'home' }
+  | { kind: 'learn' }
   | { kind: 'about' }
   | { kind: 'android' }
   | { kind: 'calc'; calc: CalculatorMeta };
@@ -195,18 +230,27 @@ function resolveRoute(): RouteState {
   const trimmed = path.startsWith(BASE_URL) ? path.slice(BASE_URL.length) : path.replace(/^\/+/, '');
   const clean = trimmed.replace(/\/+$/, '');
   if (!clean || clean === 'index.html') return { kind: 'home' };
+  if (clean === 'learn') return { kind: 'learn' };
   if (clean === 'about' || clean === 'privacy') return { kind: 'about' };
   if (clean === 'android') return { kind: 'android' };
   const calc = calculators.find((c) => c.slug === clean);
   return calc ? { kind: 'calc', calc } : { kind: 'home' };
 }
 
-function navigateTo(route: string | null, focusSearch = false): void {
+function navigateTo(
+  route: string | null,
+  focusSearch = false,
+  options: { keepMission?: boolean } = {}
+): void {
   const target = route ? `${BASE_URL}${route}` : BASE_URL;
   isInstallModalOpen = false;
   isThemeModalOpen = false;
   isMobileSearchOpen = false;
   lightboxImage = null;
+  confirmResetLearn = false;
+  if (!options.keepMission) {
+    activeMissionId = null;
+  }
   window.history.pushState({}, '', target);
   render();
   if (focusSearch) {
@@ -251,6 +295,7 @@ function renderHeader(route: RouteState): string {
           </a>
           <nav class="nav-links" aria-label="Primary">
             <a href="${BASE_URL}" class="nav-link ${route.kind === 'home' ? 'active' : ''}" data-nav="home">Calculators</a>
+            <a href="${BASE_URL}learn" class="nav-link ${route.kind === 'learn' ? 'active' : ''}" data-nav="learn">Learn</a>
             <a href="${BASE_URL}about" class="nav-link ${route.kind === 'about' ? 'active' : ''}" data-nav="about">About</a>
           </nav>
         </div>
@@ -501,6 +546,7 @@ function renderFooter(): string {
           Educational purpose only—verify important financial decisions independently.
         </div>
         <div class="footer-links">
+          <a href="${BASE_URL}learn" data-nav="learn">Learn Lab</a>
           <a href="${BASE_URL}about" data-nav="about">About &amp; Privacy</a>
           <a href="${BASE_URL}android" data-nav="android">Android App</a>
           <a href="${PORTFOLIO_URL}" target="_blank" rel="noopener noreferrer">
@@ -521,6 +567,7 @@ function renderMobileBottomNav(route: RouteState): string {
     (route.kind === 'calc' && !isMobileSearchOpen);
   const isSearchActive = isMobileSearchOpen;
   const isFavActive = route.kind === 'home' && selectedFilter === 'favorites' && !isMobileSearchOpen;
+  const isLearnActive = route.kind === 'learn' && !isMobileSearchOpen;
   const isAboutActive = route.kind === 'about' && !isMobileSearchOpen;
 
   return `
@@ -550,6 +597,17 @@ function renderMobileBottomNav(route: RouteState): string {
         </svg>
         <span>Search</span>
       </button>
+      <a
+        href="${BASE_URL}learn"
+        class="mobile-nav-item ${isLearnActive ? 'active' : ''}"
+        data-mobile-nav="learn"
+      >
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+          <path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/>
+        </svg>
+        <span>Learn</span>
+      </a>
       <button
         type="button"
         class="mobile-nav-item ${isFavActive ? 'active' : ''}"
@@ -628,6 +686,198 @@ function getCardPreviewChartHtml(slug: string, category: string): string {
   const html = renderCardPreviewChart(category, slug, evaluated.secondaryChart);
   cardPreviewCache.set(slug, html);
   return html;
+}
+
+function renderHomeLearnStrip(): string {
+  if (learnProgress.homeStripDismissed) return '';
+  const summary = computeLearnSummary(LEARN_CATALOG, learnProgress);
+  const spotlight = pickDailySpotlight(LEARN_CATALOG, learnProgress);
+  return `
+    <section class="learn-home-strip glass-surface spotlight-card" aria-label="Learn Lab spotlight">
+      <div class="learn-home-left">
+        ${renderMiniRingSvg(summary.overallPct, spotlight.category, 52, 5)}
+        <div>
+          <div class="learn-home-meta">
+            <span class="cat-badge cat-${spotlight.category}">${escapeHtml(spotlight.label)}</span>
+            <strong class="tnum">${escapeHtml(summary.rank.title)} · ${summary.totalXp} XP</strong>
+          </div>
+          <p class="learn-home-prompt">${escapeHtml(spotlight.prompt)}</p>
+        </div>
+      </div>
+      <div class="learn-home-actions">
+        <button
+          type="button"
+          class="btn btn-get-app"
+          data-open-learn-spotlight="${spotlight.kind}"
+          data-spotlight-id="${escapeHtml(spotlight.id)}"
+          data-spotlight-tab="${spotlight.tab}"
+        >Try in 15s →</button>
+        <button
+          type="button"
+          class="btn btn-ghost"
+          id="dismiss-learn-strip"
+          aria-label="Hide Learn spotlight from home"
+          title="Hide from home (always available in Learn tab)"
+        >✕</button>
+      </div>
+    </section>
+  `;
+}
+
+function getActiveMissionForCalc(slug: string): LearnMission | undefined {
+  if (!activeMissionId) return undefined;
+  return LEARN_CATALOG.missions.find((m) => m.id === activeMissionId && m.calcSlug === slug);
+}
+
+function renderMissionDockHtml(
+  mission: LearnMission,
+  spec: CalculatorSpec,
+  values: Record<string, number>
+): string {
+  const evaluated = spec.evaluate(values);
+  const status = evaluateMission(mission, evaluated);
+  const currentFormatted =
+    spec.primaryUnit === 'percent' && mission.target.metric === 'primary'
+      ? fmtPct(status.currentValue)
+      : fmtCurrency(status.currentValue);
+
+  const nextUnsolved = LEARN_CATALOG.missions.find(
+    (m) => m.id !== mission.id && !learnProgress.completedMissions.includes(m.id)
+  );
+
+  return `
+    <section class="panel mission-dock ${status.solved ? 'solved' : ''}" id="mission-dock" data-cat="${mission.category}">
+      <div class="mission-dock-top">
+        <div class="mission-dock-badges">
+          <span class="cat-badge cat-${mission.category}">Sandbox Mission</span>
+          <span class="learn-xp-pill tnum ${status.solved ? 'is-solved' : ''}">
+            ${status.solved ? `✓ Solved · +${mission.xp} XP` : `+${mission.xp} XP`}
+          </span>
+        </div>
+        <button type="button" class="btn btn-ghost" id="exit-mission-btn">✕ Exit Mission</button>
+      </div>
+
+      <div class="mission-dock-body">
+        <div>
+          <h2 class="mission-dock-title">${escapeHtml(mission.title)}</h2>
+          <p class="mission-dock-story">${escapeHtml(mission.story)}</p>
+        </div>
+        <div class="mission-dock-meter">
+          <div class="mission-dock-meter-head">
+            <span>${escapeHtml(mission.goalLabel)}</span>
+            <strong class="tnum">${escapeHtml(currentFormatted)} (${status.progressPct}%)</strong>
+          </div>
+          <div class="learn-progress-bar">
+            <div class="learn-progress-fill" style="width:${status.progressPct}%"></div>
+          </div>
+        </div>
+      </div>
+
+      ${
+        status.solved
+          ? `
+            <div class="mission-solved-banner">
+              <div>
+                <strong>✓ Target Achieved!</strong>
+                <span>${escapeHtml(mission.takeaway)}</span>
+              </div>
+              <div class="mission-dock-actions">
+                ${
+                  nextUnsolved
+                    ? `<button type="button" class="btn btn-get-app" data-next-mission="${nextUnsolved.id}">Next Mission →</button>`
+                    : ''
+                }
+                <button type="button" class="btn" data-back-to-learn="missions">Back to Learn Lab</button>
+              </div>
+            </div>
+          `
+          : `
+            <div class="mission-dock-actions">
+              <span class="mission-drag-hint">Drag the highlighted sliders or tap presets below—no typing needed.</span>
+              <button type="button" class="btn" id="apply-mission-hint-btn">${escapeHtml(mission.hint.label)}</button>
+            </div>
+          `
+      }
+    </section>
+  `;
+}
+
+function renderAhaStripHtml(slug: string, progress: LearnProgress): string {
+  const insight = findInsightForSlug(LEARN_CATALOG, slug);
+  if (!insight) return '';
+  const unlocked = progress.completedInsights.includes(slug);
+
+  if (unlocked) {
+    return `
+      <div class="panel aha-strip unlocked">
+        <div class="aha-strip-head">
+          <span class="aha-badge unlocked">✓ Aha! Unlocked (+${insight.xp} XP)</span>
+          <div class="aha-actions-inline">
+            <button type="button" class="btn btn-ghost" data-apply-aha="${slug}">Replay</button>
+            <a href="${BASE_URL}learn" class="btn btn-ghost" data-nav="learn">Learn Lab →</a>
+          </div>
+        </div>
+        <p class="aha-takeaway">${escapeHtml(insight.takeaway)}</p>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="panel aha-strip">
+      <div class="aha-strip-head">
+        <span class="aha-badge">⚡ Aha! Try This (+${insight.xp} XP)</span>
+        <button type="button" class="btn btn-primary" data-apply-aha="${slug}">
+          ${escapeHtml(insight.actionLabel)}
+        </button>
+      </div>
+      <p class="aha-prompt">${escapeHtml(insight.prompt)}</p>
+    </div>
+  `;
+}
+
+function launchMission(missionId: string): void {
+  const mission = LEARN_CATALOG.missions.find((m) => m.id === missionId);
+  if (!mission) return;
+  const spec = CALCULATOR_SPECS[mission.calcSlug];
+  if (!spec) return;
+  activeMissionId = mission.id;
+  activeValues[mission.calcSlug] = {
+    ...Object.fromEntries(spec.fields.map((f) => [f.key, f.defaultValue])),
+    ...mission.startInputs
+  };
+  navigateTo(mission.calcSlug, false, { keepMission: true });
+}
+
+function applyInputsToWorkspace(
+  slug: string,
+  spec: CalculatorSpec,
+  values: Record<string, number>,
+  inputs: Record<string, number>
+): void {
+  for (const field of spec.fields) {
+    if (inputs[field.key] === undefined) continue;
+    const val = inputs[field.key];
+    values[field.key] = val;
+
+    const numEl = document.querySelector<HTMLInputElement>(`[data-field-num="${field.key}"]`);
+    const rangeEl = document.querySelector<HTMLInputElement>(`[data-field-range="${field.key}"]`);
+    const selectEl = document.querySelector<HTMLSelectElement>(`[data-field-select="${field.key}"]`);
+    if (numEl) numEl.value = String(val);
+    if (rangeEl) {
+      rangeEl.value = String(val);
+      syncSliderFill(rangeEl);
+    }
+    if (selectEl) selectEl.value = String(val);
+
+    document
+      .querySelectorAll<HTMLButtonElement>(`[data-toggle-key="${field.key}"]`)
+      .forEach((b) => b.classList.toggle('active', Number(b.dataset.toggleVal) === val));
+
+    document
+      .querySelectorAll<HTMLButtonElement>(`[data-preset-key="${field.key}"]`)
+      .forEach((b) => b.classList.toggle('active', Number(b.dataset.presetVal) === val));
+  }
+  activeValues[slug] = values;
 }
 
 function renderCatalogCards(): string {
@@ -842,6 +1092,8 @@ function renderHomeView(): string {
       ${renderCatalogCards()}
     </section>
 
+    ${renderHomeLearnStrip()}
+
     <section class="sandbox-banner glass-surface spotlight-card">
       <div class="sandbox-banner-left">
         ${renderCalculatorOrb('ppf', 'investment', 38)}
@@ -970,6 +1222,7 @@ function renderCalculatorView(calc: CalculatorMeta): string {
   const spec = CALCULATOR_SPECS[calc.slug];
   const isFav = favorites.has(calc.slug);
   const values = getCalcValues(calc.slug, spec);
+  const activeMission = getActiveMissionForCalc(calc.slug);
 
   return `
     <nav class="breadcrumbs" aria-label="Breadcrumb">
@@ -998,14 +1251,17 @@ function renderCalculatorView(calc: CalculatorMeta): string {
       </div>
     </div>
 
+    ${activeMission ? renderMissionDockHtml(activeMission, spec, values) : ''}
+
     <div class="workspace-grid">
       <div class="workspace-left">
         <div class="panel">
           ${spec.fields
             .map((f) => {
+              const focusClass = activeMission?.focusFields.includes(f.key) ? ' mission-focus-field' : '';
               if (f.type === 'toggle' && f.toggleLabels) {
                 return `
-                  <div class="field-group">
+                  <div class="field-group${focusClass}">
                     <div class="field-header">
                       <label>${escapeHtml(f.label)}</label>
                       <div class="toggle-pill-group">
@@ -1018,7 +1274,7 @@ function renderCalculatorView(calc: CalculatorMeta): string {
               }
               if (f.type === 'select' && f.options) {
                 return `
-                  <div class="field-group">
+                  <div class="field-group${focusClass}">
                     <div class="field-header">
                       <label for="select-${f.key}">${escapeHtml(f.label)}</label>
                       <select id="select-${f.key}" class="select-input" data-field-select="${f.key}">
@@ -1034,7 +1290,7 @@ function renderCalculatorView(calc: CalculatorMeta): string {
                 `;
               }
               return `
-                <div class="field-group">
+                <div class="field-group${focusClass}">
                   <div class="field-header">
                     <label for="input-${f.key}">${escapeHtml(f.label)}</label>
                     <input
@@ -1079,6 +1335,10 @@ function renderCalculatorView(calc: CalculatorMeta): string {
               `;
             })
             .join('')}
+        </div>
+
+        <div id="aha-insight-strip">
+          ${renderAhaStripHtml(calc.slug, learnProgress)}
         </div>
 
         <div id="milestone-panel">
@@ -1213,6 +1473,12 @@ function attachNavAndChromeEvents(): void {
     requestAnimationFrame(() => {
       document.getElementById('controls-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
+  });
+
+  document.querySelector<HTMLAnchorElement>('[data-mobile-nav="learn"]')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    isMobileSearchOpen = false;
+    navigateTo('learn');
   });
 
   document.querySelector<HTMLAnchorElement>('[data-mobile-nav="about"]')?.addEventListener('click', (e) => {
@@ -1522,7 +1788,66 @@ function attachWorkspaceEvents(calc: CalculatorMeta): void {
     if (milestonePanel) {
       milestonePanel.innerHTML = renderMilestonePanelHtml(spec, values);
     }
+    const activeMission = getActiveMissionForCalc(calc.slug);
+    const missionDock = document.getElementById('mission-dock');
+    if (activeMission && missionDock) {
+      const evaluated = spec.evaluate(values);
+      const status = evaluateMission(activeMission, evaluated);
+      if (status.solved && !learnProgress.completedMissions.includes(activeMission.id)) {
+        learnProgress.completedMissions.push(activeMission.id);
+        saveLearnProgress(learnProgress);
+      }
+      missionDock.outerHTML = renderMissionDockHtml(activeMission, spec, values);
+    }
   };
+
+  document.querySelector('.main-content')?.addEventListener('click', (e) => {
+    const target = e.target as HTMLElement | null;
+    if (!target) return;
+
+    if (target.closest('#exit-mission-btn')) {
+      activeMissionId = null;
+      render();
+      return;
+    }
+
+    if (target.closest('#apply-mission-hint-btn')) {
+      const activeMission = getActiveMissionForCalc(calc.slug);
+      if (!activeMission) return;
+      applyInputsToWorkspace(calc.slug, spec, values, activeMission.hint.applyInputs);
+      updateResults(true);
+      return;
+    }
+
+    const nextMissionBtn = target.closest<HTMLElement>('[data-next-mission]');
+    if (nextMissionBtn?.dataset.nextMission) {
+      launchMission(nextMissionBtn.dataset.nextMission);
+      return;
+    }
+
+    const backLearnBtn = target.closest<HTMLElement>('[data-back-to-learn]');
+    if (backLearnBtn) {
+      learnTab = (backLearnBtn.dataset.backToLearn as LearnTab) || 'missions';
+      navigateTo('learn');
+      return;
+    }
+
+    const ahaBtn = target.closest<HTMLElement>('[data-apply-aha]');
+    if (ahaBtn) {
+      const insight = findInsightForSlug(LEARN_CATALOG, calc.slug);
+      if (!insight) return;
+      applyInputsToWorkspace(calc.slug, spec, values, insight.applyInputs);
+      if (!learnProgress.completedInsights.includes(calc.slug)) {
+        learnProgress.completedInsights.push(calc.slug);
+        saveLearnProgress(learnProgress);
+      }
+      const ahaStrip = document.getElementById('aha-insight-strip');
+      if (ahaStrip) {
+        ahaStrip.innerHTML = renderAhaStripHtml(calc.slug, learnProgress);
+      }
+      updateResults(true);
+    }
+  });
 
   spec.fields.forEach((f) => {
     const numEl = document.querySelector<HTMLInputElement>(`[data-field-num="${f.key}"]`);
@@ -1614,7 +1939,8 @@ function attachPrivacyEvents(): void {
       exportedAt: new Date().toISOString(),
       themeSettings,
       favorites: [...favorites],
-      analyticsConsent: loadAnalyticsConsent()
+      analyticsConsent: loadAnalyticsConsent(),
+      learnProgress
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -1633,9 +1959,241 @@ function attachPrivacyEvents(): void {
       // Ignore storage errors.
     }
     favorites.clear();
+    clearLearnProgress();
+    learnProgress = loadLearnProgress();
     resetAnalyticsConsent();
     applyTheme({ skin: 'aurora', polarity: 'system', gradientMode: 'auto' });
     render();
+  });
+}
+
+function attachHomeLearnEvents(): void {
+  document.querySelector<HTMLButtonElement>('[data-open-learn-spotlight]')?.addEventListener('click', (e) => {
+    const btn = e.currentTarget as HTMLButtonElement;
+    const tab = (btn.dataset.spotlightTab as LearnTab) || 'myths';
+    const id = btn.dataset.spotlightId;
+    learnTab = tab;
+    if (id && tab === 'myths') {
+      const idx = LEARN_CATALOG.myths.findIndex((m) => m.id === id);
+      if (idx >= 0) learnMythIndex = idx;
+    } else if (id && tab === 'guesses') {
+      const idx = LEARN_CATALOG.guesses.findIndex((g) => g.id === id);
+      if (idx >= 0) learnGuessIndex = idx;
+    }
+    navigateTo('learn');
+  });
+
+  document.getElementById('dismiss-learn-strip')?.addEventListener('click', () => {
+    learnProgress.homeStripDismissed = true;
+    saveLearnProgress(learnProgress);
+    render();
+  });
+}
+
+function attachLearnEvents(): void {
+  document.querySelectorAll<HTMLButtonElement>('[data-learn-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextTab = btn.dataset.learnTab as LearnTab | undefined;
+      if (!nextTab) return;
+      learnTab = nextTab;
+      confirmResetLearn = false;
+      render();
+    });
+  });
+
+  document.getElementById('download-money-iq-btn')?.addEventListener('click', () => {
+    const summary = computeLearnSummary(LEARN_CATALOG, learnProgress);
+    const mastery = computeCategoryMastery(LEARN_CATALOG, learnProgress);
+    downloadMoneyIqCard(summary, mastery);
+  });
+
+  const resetBtn = document.getElementById('reset-learn-progress-btn') as HTMLButtonElement | null;
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      if (!confirmResetLearn) {
+        confirmResetLearn = true;
+        resetBtn.textContent = 'Confirm Reset?';
+        return;
+      }
+      confirmResetLearn = false;
+      clearLearnProgress();
+      learnProgress = loadLearnProgress();
+      render();
+    });
+  }
+
+  // Playbook step launcher
+  document.querySelectorAll<HTMLButtonElement>('[data-playbook-step-kind]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const kind = btn.dataset.playbookStepKind;
+      const refId = btn.dataset.playbookStepRef;
+      if (!kind || !refId) return;
+      if (kind === 'mission') {
+        launchMission(refId);
+        return;
+      }
+      if (kind === 'guess') {
+        const idx = LEARN_CATALOG.guesses.findIndex((g) => g.id === refId);
+        if (idx >= 0) learnGuessIndex = idx;
+        learnTab = 'guesses';
+        render();
+        return;
+      }
+      if (kind === 'myth') {
+        const idx = LEARN_CATALOG.myths.findIndex((m) => m.id === refId);
+        if (idx >= 0) learnMythIndex = idx;
+        learnTab = 'myths';
+        render();
+        return;
+      }
+      if (kind === 'insight') {
+        navigateTo(refId);
+      }
+    });
+  });
+
+  // Guess slider + snap chips + lock + next
+  const guessSlider = document.getElementById('guess-range-input') as HTMLInputElement | null;
+  if (guessSlider) {
+    syncSliderFill(guessSlider);
+    const guessId = guessSlider.dataset.guessSlider;
+    const guessObj = LEARN_CATALOG.guesses.find((g) => g.id === guessId);
+    guessSlider.addEventListener('input', () => {
+      if (!guessObj) return;
+      const val = Number(guessSlider.value);
+      learnGuessDrafts[guessObj.id] = val;
+      syncSliderFill(guessSlider);
+      const valEl = document.getElementById('guess-live-value');
+      if (valEl) {
+        valEl.textContent =
+          guessObj.unit === 'percent'
+            ? fmtPct(val)
+            : Math.abs(val) >= 100000
+              ? `₹${(val / 100000).toFixed(2)} L`
+              : fmtCurrency(val);
+      }
+      document.querySelectorAll<HTMLButtonElement>('[data-guess-snap]').forEach((chip) => {
+        chip.classList.toggle('active', Number(chip.dataset.guessSnapVal) === val);
+      });
+    });
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-guess-snap]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const guessId = btn.dataset.guessSnap;
+      const val = Number(btn.dataset.guessSnapVal);
+      if (!guessId || !Number.isFinite(val)) return;
+      learnGuessDrafts[guessId] = val;
+      render();
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-guess-jump]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.guessJump);
+      if (Number.isFinite(idx)) {
+        learnGuessIndex = idx;
+        render();
+      }
+    });
+  });
+
+  document.querySelector<HTMLButtonElement>('[data-guess-next]')?.addEventListener('click', () => {
+    learnGuessIndex = (learnGuessIndex + 1) % LEARN_CATALOG.guesses.length;
+    render();
+  });
+
+  document.getElementById('lock-guess-btn')?.addEventListener('click', (e) => {
+    const guessId = (e.currentTarget as HTMLElement).dataset.lockGuess;
+    const guessObj = LEARN_CATALOG.guesses.find((g) => g.id === guessId);
+    if (!guessObj) return;
+    const userGuess =
+      learnGuessDrafts[guessObj.id] ??
+      learnProgress.completedGuesses[guessObj.id]?.guess ??
+      guessObj.slider.defaultValue;
+    const graded = gradeGuess(guessObj, userGuess);
+    learnProgress.completedGuesses[guessObj.id] = {
+      guess: userGuess,
+      accuracyPct: graded.accuracyPct,
+      grade: graded.grade
+    };
+    saveLearnProgress(learnProgress);
+    render();
+  });
+
+  // Myth deck
+  document.querySelectorAll<HTMLButtonElement>('[data-myth-answer]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const mythId = btn.dataset.mythAnswer;
+      const choiceId = btn.dataset.mythChoice;
+      const myth = LEARN_CATALOG.myths.find((m) => m.id === mythId);
+      if (!myth || !choiceId) return;
+      learnProgress.answeredMyths[myth.id] = {
+        choiceId,
+        correct: myth.correctChoiceId === choiceId
+      };
+      saveLearnProgress(learnProgress);
+      render();
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-myth-jump]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.mythJump);
+      if (Number.isFinite(idx)) {
+        learnMythIndex = idx;
+        render();
+      }
+    });
+  });
+
+  document.querySelector<HTMLButtonElement>('[data-myth-next]')?.addEventListener('click', () => {
+    learnMythIndex = (learnMythIndex + 1) % LEARN_CATALOG.myths.length;
+    render();
+  });
+
+  // Missions tab filters & launch
+  document.querySelectorAll<HTMLButtonElement>('[data-mission-status-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      learnMissionFilter = (btn.dataset.missionStatusFilter as MissionFilter) || 'all';
+      render();
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-mission-cat-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      learnMissionCategory = (btn.dataset.missionCatFilter as 'all' | LearnCategory) || 'all';
+      render();
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-launch-mission]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.launchMission;
+      if (id) launchMission(id);
+    });
+  });
+
+  // Open calculator with preloaded Guess/Myth inputs
+  document.querySelectorAll<HTMLButtonElement>('[data-open-calc-preset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const slug = btn.dataset.openCalcPreset;
+      const source = btn.dataset.presetSource;
+      const id = btn.dataset.presetId;
+      if (!slug || !CALCULATOR_SPECS[slug]) return;
+      const spec = CALCULATOR_SPECS[slug];
+      let presetInputs: Record<string, number> = {};
+      if (source === 'guess') {
+        presetInputs = LEARN_CATALOG.guesses.find((g) => g.id === id)?.inputs ?? {};
+      } else if (source === 'myth') {
+        presetInputs = LEARN_CATALOG.myths.find((m) => m.id === id)?.proofInputs ?? {};
+      }
+      activeValues[slug] = {
+        ...Object.fromEntries(spec.fields.map((f) => [f.key, f.defaultValue])),
+        ...presetInputs
+      };
+      navigateTo(slug);
+    });
   });
 }
 
@@ -1659,7 +2217,20 @@ function render(): void {
   const route = resolveRoute();
 
   let pageHtml = '';
-  if (route.kind === 'about') {
+  if (route.kind === 'learn') {
+    document.title = 'Learn & Financial Lab — CalcHub Web';
+    pageHtml = renderLearnPage({
+      baseUrl: BASE_URL,
+      progress: learnProgress,
+      activeTab: learnTab,
+      guessIndex: learnGuessIndex,
+      guessDraftValues: learnGuessDrafts,
+      mythIndex: learnMythIndex,
+      missionFilter: learnMissionFilter,
+      missionCategory: learnMissionCategory,
+      calcNamesBySlug
+    });
+  } else if (route.kind === 'about') {
     document.title = 'About & Privacy — CalcHub Web';
     let keysCount = 0;
     try {
@@ -1723,7 +2294,9 @@ function render(): void {
   if (route.kind === 'home') {
     attachHomeHeroSimulator();
     attachCatalogEvents();
+    attachHomeLearnEvents();
   }
+  if (route.kind === 'learn') attachLearnEvents();
   if (route.kind === 'calc') attachWorkspaceEvents(route.calc);
   if (route.kind === 'about') attachPrivacyEvents();
   if (route.kind === 'android') attachAndroidPageEvents();

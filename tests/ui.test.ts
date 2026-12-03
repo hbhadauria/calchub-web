@@ -193,4 +193,16 @@ describe('Copy, Navigation & Theme hygiene rules', () => {
     expect(aboutTs).not.toContain('CalcHub vs. Traditional Cloud Calculators');
     expect(aboutTs).toContain('id="privacy-breakdown-details"');
   });
+
+  it('keeps Calculators, Learn, and About aligned to the same container width without narrow shell caps', async () => {
+    const fsSpec = 'node:fs';
+    const fs = (await import(/* @vite-ignore */ fsSpec)) as {
+      readFileSync: (path: URL, encoding: string) => string;
+    };
+    const mainCss = fs.readFileSync(new URL('../src/styles/main.css', import.meta.url), 'utf8');
+    expect(mainCss).toMatch(/\.about-shell\s*\{[^}]*width:\s*100%/);
+    expect(mainCss).toMatch(/\.learn-shell\s*\{[^}]*width:\s*100%/);
+    expect(mainCss).toContain('.learn-mission-filters .chip.active');
+    expect(mainCss).toContain('.guess-snap-row .chip.active');
+  });
 });

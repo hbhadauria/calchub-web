@@ -14,6 +14,7 @@ const calculators = JSON.parse(
 const REQUIRED_ARTIFACTS = [
   'index.html',
   '404.html',
+  'learn/index.html',
   'about/index.html',
   'privacy/index.html',
   'android/index.html',

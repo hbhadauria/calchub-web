@@ -4,6 +4,13 @@ All notable changes to CalcHub Web will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+- **Interactive Learn Lab (`/learn`)**: Added a zero-typing financial education hub powered by `shared/learn.json`, including 5 Life-Stage Playbooks with unlockable cheat-sheets, 10 Guess First challenges, 12 Myth vs. Math cards, 12 live Sandbox Missions, 6-category Mastery Rings, ranks, medals, and offline Money IQ Card PNG export.
+- **Inline Calculator Insights & Home Spotlight**: Added one-tap `"Aha! Try This"` insights across all 42 calculators and a dismissible Home spotlight strip backed by `localStorage`.
+
+### Changed
+- Unified container widths across Home, Calculator workspaces, Learn, and About for consistent desktop and mobile framing, added result-first mobile calculator ordering, and updated mobile navigation icons.
+
 ## [1.0.1] - 2026-12-03
 
 ### Changed
