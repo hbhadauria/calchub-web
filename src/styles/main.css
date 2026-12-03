@@ -17,6 +17,18 @@ body {
   overflow-x: clip;
 }
 
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--bg-app);
+  z-index: 44;
+  pointer-events: none;
+}
+
 :root[data-skin="matrix"] body {
   background-image: radial-gradient(color-mix(in srgb, var(--ink-muted) 22%, transparent) 1px, transparent 1px);
   background-size: 14px 14px;
@@ -37,6 +49,7 @@ h3,
 .app-shell {
   position: relative;
   min-height: 100vh;
+  padding-top: env(safe-area-inset-top, 0px);
   display: flex;
   flex-direction: column;
 }
@@ -150,7 +163,7 @@ h3,
    ========================================================================== */
 .topbar-wrap {
   position: sticky;
-  top: 10px;
+  top: calc(10px + env(safe-area-inset-top, 0px));
   z-index: 35;
   padding: 0 20px;
   margin-top: 8px;
@@ -175,11 +188,11 @@ h3,
 
 @media (max-width: 767px) {
   .container {
-    padding: 0 12px;
+    padding: 0 calc(12px + env(safe-area-inset-right, 0px)) 0 calc(12px + env(safe-area-inset-left, 0px));
   }
   .topbar-wrap {
-    top: 8px;
-    padding: 0 12px;
+    top: calc(8px + env(safe-area-inset-top, 0px));
+    padding: 0 calc(12px + env(safe-area-inset-right, 0px)) 0 calc(12px + env(safe-area-inset-left, 0px));
   }
   .topbar-pill {
     flex-wrap: nowrap;
@@ -1523,7 +1536,7 @@ h3,
 @media (min-width: 960px) {
   .panel-sticky {
     position: sticky;
-    top: 86px;
+    top: calc(86px + env(safe-area-inset-top, 0px));
   }
 }
 
@@ -2716,8 +2729,8 @@ h3,
 
   .mobile-bottom-nav {
     position: fixed;
-    left: 12px;
-    right: 12px;
+    left: calc(12px + env(safe-area-inset-left, 0px));
+    right: calc(12px + env(safe-area-inset-right, 0px));
     bottom: calc(10px + env(safe-area-inset-bottom, 0px));
     z-index: 42;
     display: grid;
@@ -3898,6 +3911,54 @@ h3,
   .about-meta-card {
     padding: 16px;
   }
+}
+
+/* ==========================================================================
+   Strict True-Monochrome Overrides for Minimal Black Skin
+   ========================================================================== */
+:root[data-skin="minimal_black"] .calc-card[data-cat] {
+  --card-accent: var(--ink-primary);
+  --glow-color: color-mix(in srgb, var(--ink-primary) 12%, transparent);
+}
+
+:root[data-skin="minimal_black"] .icon-tile {
+  background: var(--surface-container);
+  color: var(--ink-primary);
+  border-color: var(--border-card);
+}
+
+:root[data-skin="minimal_black"] .cat-badge {
+  background: var(--surface-high);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-card);
+}
+
+:root[data-skin="minimal_black"] .fav-btn.active {
+  color: var(--ink-primary);
+  border-color: var(--ink-primary);
+}
+
+:root[data-skin="minimal_black"] .mastery-ring-fill {
+  stroke: var(--accent-primary);
+}
+
+:root[data-skin="minimal_black"] .brand img {
+  filter: grayscale(1) contrast(1.08);
+}
+
+:root[data-skin="minimal_black"] .pulse-dot,
+:root[data-skin="minimal_black"] .skin-dot {
+  box-shadow: none;
+}
+
+:root[data-skin="minimal_black"] .status-ready {
+  background: var(--surface-container);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-card);
+}
+
+:root[data-skin="minimal_black"] .donut-arc {
+  filter: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
