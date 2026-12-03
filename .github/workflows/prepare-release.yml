@@ -101,10 +101,13 @@ jobs:
         env:
           INPUT_VERSION: ${{ github.event.inputs.version }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTOR_LOGIN: ${{ github.actor }}
+          ACTOR_ID: ${{ github.actor_id }}
         run: |
           BRANCH="release/v$INPUT_VERSION"
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
+          ACTOR_NAME=$(gh api "users/$ACTOR_LOGIN" --jq '.name // .login' 2>/dev/null || printf '%s' "$ACTOR_LOGIN")
+          git config user.name "$ACTOR_NAME"
+          git config user.email "${ACTOR_ID}+${ACTOR_LOGIN}@users.noreply.github.com"
           git checkout -b "$BRANCH"
           git add package.json package-lock.json CHANGELOG.md
           git commit -m "chore(release): prepare v$INPUT_VERSION"

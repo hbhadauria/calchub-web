@@ -86,10 +86,13 @@ jobs:
         env:
           RELEASE_VERSION: ${{ steps.version.outputs.version }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTOR_LOGIN: ${{ github.actor }}
+          ACTOR_ID: ${{ github.actor_id }}
         run: |
           TAG="v$RELEASE_VERSION"
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
+          ACTOR_NAME=$(gh api "users/$ACTOR_LOGIN" --jq '.name // .login' 2>/dev/null || printf '%s' "$ACTOR_LOGIN")
+          git config user.name "$ACTOR_NAME"
+          git config user.email "${ACTOR_ID}+${ACTOR_LOGIN}@users.noreply.github.com"
           git tag -a "$TAG" -m "Release $TAG"
 
           AUTH_B64=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')
@@ -101,6 +104,21 @@ jobs:
           RELEASE_VERSION: ${{ steps.version.outputs.version }}
         run: |
           TAG="v$RELEASE_VERSION"
+          PREV_TAG=$(git describe --tags --abbrev=0 "${TAG}^" 2>/dev/null || true)
+          if [ -n "$PREV_TAG" ]; then
+            AUTO_NOTES=$(gh api -X POST "repos/$GITHUB_REPOSITORY/releases/generate-notes" \
+              -f tag_name="$TAG" \
+              -f previous_tag_name="$PREV_TAG" \
+              --jq .body 2>/dev/null || true)
+          else
+            AUTO_NOTES=$(gh api -X POST "repos/$GITHUB_REPOSITORY/releases/generate-notes" \
+              -f tag_name="$TAG" \
+              --jq .body 2>/dev/null || true)
+          fi
+          if [ -n "$(printf '%s' "$AUTO_NOTES" | tr -d '[:space:]')" ]; then
+            printf '\n---\n\n%s\n' "$AUTO_NOTES" >> release_notes.md
+          fi
+
           gh release create "$TAG" \
             --title "CalcHub Web $TAG" \
             --notes-file release_notes.md \
