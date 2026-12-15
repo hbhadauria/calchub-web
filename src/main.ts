@@ -34,6 +34,14 @@ import {
 import { renderAboutPage } from './pages/aboutPage';
 import { renderAndroidPage } from './pages/androidPage';
 import {
+  renderCompareResultsHtml,
+  renderFormulasGridHtml,
+  renderToolsPage,
+  renderUtilitiesResultsHtml,
+  type FormulaCategoryFilter,
+  type ToolsTab
+} from './pages/toolsPage';
+import {
   canInstallPwa,
   detectClientPlatform,
   initPwaInstall,
@@ -53,13 +61,19 @@ import {
   loadAnalyticsConsent,
   loadFavorites,
   loadLearnProgress,
+  loadSavedScenarios,
   loadThemeSettings,
+  removeSavedScenario,
+  resetDefaultScenarios,
   saveFavorites,
   saveLearnProgress,
+  saveScenario,
   saveThemeSettings,
+  VAULT_SCENARIOS_KEY,
   type CalcHubSkin,
   type GradientMode,
   type LearnProgress,
+  type SavedScenario,
   type ThemePolarity,
   type ThemeSettings
 } from './storage/localStore';
@@ -198,6 +212,17 @@ let learnMissionFilter: MissionFilter = 'all';
 let learnMissionCategory: 'all' | LearnCategory = 'all';
 let activeMissionId: string | null = null;
 let confirmResetLearn = false;
+let savedScenarios: SavedScenario[] = loadSavedScenarios();
+let toolsTab: ToolsTab = 'utilities';
+let toolsAmount = 2_500_000;
+let toolsReturn = 12;
+let toolsInflation = 6;
+let compareSurplus = 15_000;
+let compareYears = 15;
+let compareSipRate = 12;
+let compareLoanRate = 8.5;
+let formulaQuery = '';
+let formulaCategory: FormulaCategoryFilter = 'all';
 const calcNamesBySlug: Record<string, string> = Object.fromEntries(
   calculators.map((c) => [c.slug, c.name])
 );
@@ -237,6 +262,7 @@ function getChartColors(): { primaryColor: string; secondaryColor: string } {
 type RouteState =
   | { kind: 'home' }
   | { kind: 'learn' }
+  | { kind: 'tools' }
   | { kind: 'about' }
   | { kind: 'android' }
   | { kind: 'calc'; calc: CalculatorMeta };
@@ -247,6 +273,7 @@ function resolveRoute(): RouteState {
   const clean = trimmed.replace(/\/+$/, '');
   if (!clean || clean === 'index.html') return { kind: 'home' };
   if (clean === 'learn') return { kind: 'learn' };
+  if (clean === 'tools') return { kind: 'tools' };
   if (clean === 'about' || clean === 'privacy') return { kind: 'about' };
   if (clean === 'android') return { kind: 'android' };
   const calc = calculators.find((c) => c.slug === clean);
@@ -337,6 +364,7 @@ function renderHeader(route: RouteState): string {
           <nav class="nav-links" aria-label="Primary">
             <a href="${BASE_URL}" class="nav-link ${route.kind === 'home' ? 'active' : ''}" data-nav="home">Calculators</a>
             <a href="${BASE_URL}learn" class="nav-link ${route.kind === 'learn' ? 'active' : ''}" data-nav="learn">Learn</a>
+            <a href="${BASE_URL}tools" class="nav-link ${route.kind === 'tools' ? 'active' : ''}" data-nav="tools">Tools</a>
             <a href="${BASE_URL}about" class="nav-link ${route.kind === 'about' ? 'active' : ''}" data-nav="about">About</a>
           </nav>
         </div>
@@ -666,6 +694,7 @@ function renderFooter(): string {
         </div>
         <div class="footer-links">
           <a href="${BASE_URL}learn" data-nav="learn">Learn Lab</a>
+          <a href="${BASE_URL}tools" data-nav="tools">Tools Lab</a>
           <a href="${BASE_URL}about" data-nav="about">About &amp; Privacy</a>
           <a href="${BASE_URL}android" data-nav="android">Android App</a>
           <a href="${PORTFOLIO_URL}" target="_blank" rel="noopener noreferrer">
@@ -1391,6 +1420,9 @@ function renderCalculatorView(calc: CalculatorMeta): string {
         </div>
       </div>
       <div class="workspace-actions">
+        <button type="button" class="btn btn-ghost" id="workspace-save-vault-btn" title="Save scenario to local Vault">
+          🔖 Save
+        </button>
         <button type="button" class="btn btn-ghost" id="workspace-share-link-btn" title="Copy shareable scenario URL">
           🔗 Copy Link
         </button>
@@ -2027,6 +2059,29 @@ function attachWorkspaceEvents(calc: CalculatorMeta): void {
 
   const values = getCalcValues(calc.slug, spec);
 
+  document.getElementById('workspace-save-vault-btn')?.addEventListener('click', () => {
+    const saveBtn = document.getElementById('workspace-save-vault-btn');
+    const evaluated = spec.evaluate(values);
+    const headline = buildVerdictHeadline(calc.slug, calc.name, values, evaluated);
+    const shortSummary = headline.length > 72 ? `${headline.slice(0, 69)}...` : headline;
+    savedScenarios = saveScenario({
+      id: `${calc.slug}_${Date.now()}`,
+      slug: calc.slug,
+      title: `${calc.name} · ${evaluated.primaryFormatted}`,
+      summary: shortSummary,
+      resultFormatted: evaluated.primaryFormatted,
+      inputs: { ...values },
+      savedAt: Date.now()
+    });
+    if (saveBtn) {
+      saveBtn.textContent = '✓ Saved';
+      window.setTimeout(() => {
+        const currentBtn = document.getElementById('workspace-save-vault-btn');
+        if (currentBtn) currentBtn.textContent = '🔖 Save';
+      }, 1800);
+    }
+  });
+
   document.getElementById('workspace-share-link-btn')?.addEventListener('click', async () => {
     const shareBtn = document.getElementById('workspace-share-link-btn');
     const qs = encodeScenarioParams(spec, values);
@@ -2300,12 +2355,14 @@ function attachPrivacyEvents(): void {
     try {
       window.localStorage.removeItem('calchub.web.themeSettings');
       window.localStorage.removeItem('calchub.web.favorites');
+      window.localStorage.removeItem(VAULT_SCENARIOS_KEY);
     } catch {
       // Ignore storage errors.
     }
     favorites.clear();
     clearLearnProgress();
     learnProgress = loadLearnProgress();
+    savedScenarios = loadSavedScenarios();
     resetAnalyticsConsent();
     applyTheme({ skin: 'aurora', polarity: 'system', gradientMode: 'auto' });
     render();
@@ -2542,6 +2599,191 @@ function attachLearnEvents(): void {
   });
 }
 
+function buildToolsPageState() {
+  return {
+    baseUrl: BASE_URL,
+    activeTab: toolsTab,
+    amountInr: toolsAmount,
+    expectedReturn: toolsReturn,
+    inflationRate: toolsInflation,
+    monthlySurplus: compareSurplus,
+    horizonYears: compareYears,
+    sipReturnRate: compareSipRate,
+    loanInterestRate: compareLoanRate,
+    scenarios: savedScenarios,
+    formulaQuery,
+    formulaCategory,
+    calculators
+  };
+}
+
+function attachToolsPageEvents(): void {
+  document.querySelectorAll<HTMLButtonElement>('[data-tools-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextTab = btn.dataset.toolsTab as ToolsTab | undefined;
+      if (nextTab) {
+        toolsTab = nextTab;
+        render();
+      }
+    });
+  });
+
+  const refreshUtilities = () => {
+    const el = document.getElementById('tools-utilities-results');
+    if (el) {
+      el.innerHTML = renderUtilitiesResultsHtml(toolsAmount, toolsReturn, toolsInflation);
+    }
+  };
+
+  const amountInput = document.getElementById('tools-amount-input') as HTMLInputElement | null;
+  amountInput?.addEventListener('input', () => {
+    const parsed = parseIndianShorthand(amountInput.value);
+    if (parsed !== null && parsed >= 0) {
+      toolsAmount = parsed;
+      refreshUtilities();
+    }
+  });
+  amountInput?.addEventListener('blur', () => {
+    const parsed = parseIndianShorthand(amountInput.value);
+    if (parsed !== null && parsed >= 0) {
+      toolsAmount = Math.min(1_000_000_000, parsed);
+    }
+    amountInput.value = String(Math.round(toolsAmount));
+    refreshUtilities();
+  });
+
+  const returnInput = document.getElementById('tools-return-input') as HTMLInputElement | null;
+  returnInput?.addEventListener('input', () => {
+    const parsed = Number(returnInput.value);
+    if (Number.isFinite(parsed)) {
+      toolsReturn = Math.max(0.5, Math.min(30, parsed));
+      refreshUtilities();
+    }
+  });
+
+  const inflationInput = document.getElementById('tools-inflation-input') as HTMLInputElement | null;
+  inflationInput?.addEventListener('input', () => {
+    const parsed = Number(inflationInput.value);
+    if (Number.isFinite(parsed)) {
+      toolsInflation = Math.max(0, Math.min(20, parsed));
+      refreshUtilities();
+    }
+  });
+
+  const refreshCompare = () => {
+    const el = document.getElementById('tools-compare-results');
+    if (el) {
+      el.innerHTML = renderCompareResultsHtml(buildToolsPageState());
+      bindCompareLaunchButtons();
+    }
+  };
+
+  const bindCompareLaunchButtons = () => {
+    document.querySelector('[data-tools-launch-sip]')?.addEventListener('click', () => {
+      navigateTo('sip', false, {
+        prefill: { monthly: compareSurplus, rate: compareSipRate, years: compareYears }
+      });
+    });
+    document.querySelector('[data-tools-launch-loan]')?.addEventListener('click', () => {
+      navigateTo('home-loan-emi', false, {
+        prefill: { rate: compareLoanRate, years: compareYears }
+      });
+    });
+  };
+  bindCompareLaunchButtons();
+
+  const surplusEl = document.getElementById('tools-compare-surplus') as HTMLInputElement | null;
+  surplusEl?.addEventListener('input', () => {
+    const parsed = parseIndianShorthand(surplusEl.value);
+    if (parsed !== null && parsed >= 0) {
+      compareSurplus = parsed;
+      refreshCompare();
+    }
+  });
+  const cmpYearsEl = document.getElementById('tools-compare-years') as HTMLInputElement | null;
+  cmpYearsEl?.addEventListener('input', () => {
+    const parsed = Number(cmpYearsEl.value);
+    if (Number.isFinite(parsed) && parsed >= 1) {
+      compareYears = Math.min(40, parsed);
+      refreshCompare();
+    }
+  });
+  const cmpSipRateEl = document.getElementById('tools-compare-sip-rate') as HTMLInputElement | null;
+  cmpSipRateEl?.addEventListener('input', () => {
+    const parsed = Number(cmpSipRateEl.value);
+    if (Number.isFinite(parsed) && parsed > 0) {
+      compareSipRate = Math.min(30, parsed);
+      refreshCompare();
+    }
+  });
+  const cmpLoanRateEl = document.getElementById('tools-compare-loan-rate') as HTMLInputElement | null;
+  cmpLoanRateEl?.addEventListener('input', () => {
+    const parsed = Number(cmpLoanRateEl.value);
+    if (Number.isFinite(parsed) && parsed > 0) {
+      compareLoanRate = Math.min(24, parsed);
+      refreshCompare();
+    }
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-vault-open]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.vaultOpen;
+      const scenario = savedScenarios.find((s) => s.id === id);
+      if (scenario) {
+        navigateTo(scenario.slug, false, { prefill: scenario.inputs });
+      }
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-vault-delete]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.vaultDelete;
+      if (id) {
+        savedScenarios = removeSavedScenario(id);
+        render();
+      }
+    });
+  });
+
+  const handleVaultReset = () => {
+    savedScenarios = resetDefaultScenarios();
+    render();
+  };
+  document.getElementById('tools-vault-reset')?.addEventListener('click', handleVaultReset);
+  document.getElementById('tools-vault-empty-restore')?.addEventListener('click', handleVaultReset);
+
+  const bindFormulaClicks = () => {
+    document.querySelectorAll<HTMLAnchorElement>('[data-formula-slug]').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const slug = link.dataset.formulaSlug;
+        if (slug) navigateTo(slug);
+      });
+    });
+  };
+  bindFormulaClicks();
+
+  const formulaSearchEl = document.getElementById('tools-formula-search') as HTMLInputElement | null;
+  formulaSearchEl?.addEventListener('input', () => {
+    formulaQuery = formulaSearchEl.value;
+    const container = document.getElementById('tools-formulas-results');
+    if (container) {
+      container.innerHTML = renderFormulasGridHtml(buildToolsPageState());
+      bindFormulaClicks();
+    }
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-formula-cat]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const cat = btn.dataset.formulaCat as FormulaCategoryFilter | undefined;
+      if (cat) {
+        formulaCategory = cat;
+        render();
+      }
+    });
+  });
+}
+
 function attachAndroidPageEvents(): void {
   document.querySelectorAll<HTMLButtonElement>('[data-lightbox-src]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -2575,6 +2817,9 @@ function render(): void {
       missionCategory: learnMissionCategory,
       calcNamesBySlug
     });
+  } else if (route.kind === 'tools') {
+    document.title = 'Tools Lab & Scenario Vault — CalcHub Web';
+    pageHtml = renderToolsPage(buildToolsPageState());
   } else if (route.kind === 'about') {
     document.title = 'About & Privacy — CalcHub Web';
     let keysCount = 0;
@@ -2643,6 +2888,7 @@ function render(): void {
     attachHomeLearnEvents();
   }
   if (route.kind === 'learn') attachLearnEvents();
+  if (route.kind === 'tools') attachToolsPageEvents();
   if (route.kind === 'calc') attachWorkspaceEvents(route.calc);
   if (route.kind === 'about') attachPrivacyEvents();
   if (route.kind === 'android') attachAndroidPageEvents();

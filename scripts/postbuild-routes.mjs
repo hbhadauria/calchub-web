@@ -15,7 +15,7 @@ const learnCatalog = JSON.parse(
   readFileSync(resolve(rootDir, 'shared', 'learn.json'), 'utf8')
 );
 
-const extraRoutes = ['learn', 'about', 'privacy', 'android'];
+const extraRoutes = ['learn', 'tools', 'about', 'privacy', 'android'];
 
 // Pre-render root home HTML
 const homeHtml = renderRouteHtml(baseHtml, { kind: 'home' }, calculators, learnCatalog);

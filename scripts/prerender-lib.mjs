@@ -45,6 +45,7 @@ function buildNavFooterLinks() {
     <nav class="ssr-nav-links" aria-label="Primary sections">
       <a href="${BASE_PATH}/">All 42 Calculators</a>
       <a href="${BASE_PATH}/learn">Learn Lab</a>
+      <a href="${BASE_PATH}/tools">Tools Lab</a>
       <a href="${BASE_PATH}/about">About &amp; Privacy</a>
       <a href="${BASE_PATH}/android">Android App</a>
     </nav>
@@ -232,6 +233,26 @@ export function buildExtraRouteBodyHtml(slug, calculators, learnCatalog) {
     `;
   }
 
+  if (slug === 'tools') {
+    return `
+      <main class="ssr-shell">
+        <header class="ssr-header">
+          <p class="ssr-eyebrow">Offline Tools Lab &amp; Vault · 100% Client-Side</p>
+          <h1>Tools Lab &amp; Scenario Vault</h1>
+          <p class="ssr-lead">
+            Convert INR to Lakhs and Crores, check Rule of 72/114/144 doubling horizons, compare SIP vs. Home Loan prepayment, browse all ${calculators.length} formulas, and restore locally saved scenarios.
+          </p>
+          ${buildNavFooterLinks()}
+        </header>
+        <section class="ssr-section">
+          <h2>Popular Calculators to Explore</h2>
+          <ul class="ssr-link-list">${quickLinks}</ul>
+        </section>
+        <footer class="ssr-footer"><p>${escapeHtml(EDUCATIONAL_NOTICE)}</p></footer>
+      </main>
+    `;
+  }
+
   if (slug === 'android') {
     return `
       <main class="ssr-shell">
@@ -349,6 +370,28 @@ export function buildRouteMetadata(route, calculators, learnCatalog) {
         name: title,
         url: canonicalUrl,
         applicationCategory: 'EducationalApplication',
+        operatingSystem: 'Any',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
+        description
+      }
+    };
+  }
+
+  if (slug === 'tools') {
+    const title = 'Tools Lab & Scenario Vault — CalcHub Web';
+    const description = `Offline Indian finance Tools Lab: INR unit converter, Rule of 72/114/144, SIP vs. Home Loan prepayment comparison, local Scenario Vault, and all ${calculators.length} formulas.`;
+    const canonicalUrl = `${SITE_ROOT_URL}tools/`;
+    return {
+      title,
+      description,
+      canonicalUrl,
+      ogUrl: canonicalUrl,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'WebApplication',
+        name: title,
+        url: canonicalUrl,
+        applicationCategory: 'FinanceApplication',
         operatingSystem: 'Any',
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
         description

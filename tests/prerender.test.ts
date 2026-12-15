@@ -49,7 +49,7 @@ describe('Static HTML pre-rendering & SEO metadata', () => {
   });
 
   it('renders extra routes with unique titles and canonicalizes /privacy to /about/', () => {
-    for (const slug of ['learn', 'about', 'privacy', 'android']) {
+    for (const slug of ['learn', 'tools', 'about', 'privacy', 'android']) {
       const html = renderRouteHtml(indexHtml, { kind: 'extra', slug }, calculators, learnCatalog);
       expect(html).toContain('<h1');
       expect(html).not.toMatch(/\bguarantees?\b|\bguaranteed\b/i);
