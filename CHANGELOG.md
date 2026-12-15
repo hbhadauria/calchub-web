@@ -6,6 +6,7 @@ All notable changes to CalcHub Web will be documented in this file.
 
 ### Added
 - **Page Metadata & Static Content**: Added descriptive static page content and route metadata across calculator and info pages
+- **Calculator Test Coverage**: Expanded shared cross-platform test coverage across all 42 calculators
 
 ## [1.1.1] - 2026-12-03
 
