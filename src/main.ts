@@ -20,7 +20,17 @@ import {
   trackPwaInstalled,
   trackThemeChange
 } from './analytics/ga4';
-import { calculateSip } from './logic/calculators';
+import {
+  calculateSip
+} from './logic/calculators';
+import {
+  buildShareableScenarioUrl,
+  decodeScenarioParams,
+  encodeScenarioParams,
+  parseCommandIntent,
+  parseIndianShorthand,
+  type CommandIntentResult
+} from './logic/workbenchUtils';
 import { renderAboutPage } from './pages/aboutPage';
 import { renderAndroidPage } from './pages/androidPage';
 import {
@@ -158,6 +168,10 @@ let themeSettings: ThemeSettings = loadThemeSettings();
 let isThemeModalOpen = false;
 let isInstallModalOpen = false;
 let isMobileSearchOpen = false;
+let isCommandPaletteOpen = false;
+let commandQuery = '';
+let commandActiveIndex = 0;
+let lastHydratedUrlKey = '';
 let lightboxImage: { src: string; title: string } | null = null;
 const favorites = loadFavorites();
 const SORT_LABELS: Record<'popular' | 'alpha' | 'category', string> = {
@@ -240,16 +254,32 @@ function resolveRoute(): RouteState {
 function navigateTo(
   route: string | null,
   focusSearch = false,
-  options: { keepMission?: boolean } = {}
+  options: { keepMission?: boolean; prefill?: Record<string, number> } = {}
 ): void {
-  const target = route ? `${BASE_URL}${route}` : BASE_URL;
+  let target = route ? `${BASE_URL}${route}` : BASE_URL;
   isInstallModalOpen = false;
   isThemeModalOpen = false;
   isMobileSearchOpen = false;
+  isCommandPaletteOpen = false;
   lightboxImage = null;
   confirmResetLearn = false;
   if (!options.keepMission) {
     activeMissionId = null;
+  }
+  if (route && options.prefill && CALCULATOR_SPECS[route]) {
+    const spec = CALCULATOR_SPECS[route];
+    const merged = {
+      ...Object.fromEntries(spec.fields.map((f) => [f.key, f.defaultValue])),
+      ...options.prefill
+    };
+    activeValues[route] = merged;
+    const qs = encodeScenarioParams(spec, merged);
+    if (qs) {
+      target = `${target}?${qs}`;
+      lastHydratedUrlKey = `${route}|?${qs}`;
+    }
+  } else {
+    lastHydratedUrlKey = '';
   }
   window.history.pushState({}, '', target);
   render();
@@ -267,6 +297,15 @@ function navigateTo(
 function getCalcValues(slug: string, spec: CalculatorSpec): Record<string, number> {
   if (!activeValues[slug]) {
     activeValues[slug] = Object.fromEntries(spec.fields.map((f) => [f.key, f.defaultValue]));
+  }
+  const search = window.location.search;
+  const urlKey = `${slug}|${search}`;
+  if (search && lastHydratedUrlKey !== urlKey) {
+    const decoded = decodeScenarioParams(spec, search);
+    if (Object.keys(decoded).length > 0) {
+      activeValues[slug] = { ...activeValues[slug], ...decoded };
+    }
+    lastHydratedUrlKey = urlKey;
   }
   return activeValues[slug];
 }
@@ -314,7 +353,13 @@ function renderHeader(route: RouteState): string {
               aria-label="Search calculators"
               autocomplete="off"
             />
-            <kbd class="topbar-search-kbd" aria-hidden="true">⌘K</kbd>
+            <button
+              type="button"
+              id="open-cmd-palette"
+              class="topbar-search-kbd"
+              title="Command Palette (⌘K or /)"
+              aria-label="Open Command Palette"
+            >⌘K</button>
             <div class="topbar-search-dropdown" id="topbar-search-dropdown" hidden></div>
           </div>
           <button
@@ -339,6 +384,78 @@ function renderHeader(route: RouteState): string {
         </div>
       </div>
     </header>
+  `;
+}
+
+function getCommandResults(): CommandIntentResult[] {
+  return parseCommandIntent(commandQuery, calculators, CALCULATOR_SPECS);
+}
+
+function renderCommandPaletteResults(results: CommandIntentResult[]): string {
+  if (results.length === 0) {
+    return `<div class="cmd-empty">No matching calculators for "${escapeHtml(commandQuery)}". Try "sip 25k 12% 15y" or "44ada".</div>`;
+  }
+  const safeActive = Math.min(Math.max(0, commandActiveIndex), results.length - 1);
+  return results
+    .map(
+      (item, idx) => `
+        <button
+          type="button"
+          class="cmd-item ${idx === safeActive ? 'active' : ''}"
+          data-cmd-index="${idx}"
+          data-cmd-slug="${item.calc.slug}"
+        >
+          ${renderCalculatorOrb(item.calc.slug, item.calc.category, 32)}
+          <div class="cmd-item-copy">
+            <div class="cmd-item-title">
+              <strong>${escapeHtml(item.calc.name)}</strong>
+              <span class="cat-badge cat-${item.calc.category}">${item.calc.category}</span>
+            </div>
+            <span class="cmd-item-sub">${escapeHtml(item.calc.subtitle)}</span>
+          </div>
+          ${
+            item.previewSummary
+              ? `<span class="cmd-prefill-pill tnum">${escapeHtml(item.previewSummary)}</span>`
+              : `<span class="card-arrow" aria-hidden="true">↗</span>`
+          }
+        </button>
+      `
+    )
+    .join('');
+}
+
+function renderCommandPaletteModal(): string {
+  if (!isCommandPaletteOpen) return '';
+  const results = getCommandResults();
+  return `
+    <div class="cmd-modal-backdrop" id="cmd-palette-backdrop" role="dialog" aria-modal="true" aria-label="Calculator Command Palette">
+      <div class="cmd-modal">
+        <div class="cmd-input-row">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="M20 20l-3.5-3.5"/>
+          </svg>
+          <input
+            id="cmd-palette-input"
+            class="cmd-input"
+            type="text"
+            placeholder="Jump or prefill (e.g. sip 25k 12% 15y · 50L 8.5% 20y · 44ada)..."
+            value="${escapeHtml(commandQuery)}"
+            autocomplete="off"
+            aria-label="Command palette search"
+          />
+          <button type="button" class="btn btn-ghost" id="close-cmd-palette" aria-label="Close command palette">Esc</button>
+        </div>
+        <div class="cmd-list" id="cmd-palette-results" role="listbox">
+          ${renderCommandPaletteResults(results)}
+        </div>
+        <div class="cmd-foot-hints">
+          <span><kbd>↑↓</kbd> navigate</span>
+          <span><kbd>Enter</kbd> open &amp; prefill</span>
+          <span>Supports <code>k</code>, <code>L</code>, <code>Cr</code>, <code>%</code>, <code>y</code></span>
+        </div>
+      </div>
+    </div>
   `;
 }
 
@@ -1242,6 +1359,9 @@ function renderCalculatorView(calc: CalculatorMeta): string {
         </div>
       </div>
       <div class="workspace-actions">
+        <button type="button" class="btn btn-ghost" id="workspace-share-link-btn" title="Copy shareable scenario URL">
+          🔗 Copy Link
+        </button>
         <button type="button" class="btn btn-ghost" id="workspace-reset-btn">
           ↺ Reset
         </button>
@@ -1295,13 +1415,12 @@ function renderCalculatorView(calc: CalculatorMeta): string {
                     <label for="input-${f.key}">${escapeHtml(f.label)}</label>
                     <input
                       id="input-${f.key}"
-                      class="number-input"
-                      type="number"
-                      min="${f.min ?? 0}"
-                      max="${f.max ?? 1000000}"
-                      step="${f.step ?? 1}"
+                      class="number-input tnum"
+                      type="text"
+                      inputmode="decimal"
                       value="${values[f.key]}"
                       data-field-num="${f.key}"
+                      title="Supports Indian shorthand: 50k, 1.5L, 2.5Cr"
                     />
                   </div>
                   <input
@@ -1353,7 +1472,128 @@ function renderCalculatorView(calc: CalculatorMeta): string {
   `;
 }
 
+function openCommandPalette(): void {
+  isCommandPaletteOpen = true;
+  isThemeModalOpen = false;
+  isInstallModalOpen = false;
+  isMobileSearchOpen = false;
+  commandActiveIndex = 0;
+  render();
+  requestAnimationFrame(() => {
+    const input = document.getElementById('cmd-palette-input') as HTMLInputElement | null;
+    input?.focus();
+    input?.select();
+  });
+}
+
+async function copyTextToClipboard(text: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Fall through to legacy selection copy.
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', 'true');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(area);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+function attachCommandPaletteEvents(): void {
+  document.getElementById('open-cmd-palette')?.addEventListener('click', () => {
+    openCommandPalette();
+  });
+
+  if (!isCommandPaletteOpen) return;
+
+  const backdrop = document.getElementById('cmd-palette-backdrop');
+  const input = document.getElementById('cmd-palette-input') as HTMLInputElement | null;
+  const resultsEl = document.getElementById('cmd-palette-results');
+
+  const launchCommandResult = (item: CommandIntentResult | undefined) => {
+    if (!item) return;
+    commandQuery = '';
+    commandActiveIndex = 0;
+    const hasPrefill = Object.keys(item.prefillInputs).length > 0;
+    navigateTo(item.calc.slug, false, hasPrefill ? { prefill: item.prefillInputs } : {});
+  };
+
+  const bindResultClicks = () => {
+    const currentResults = getCommandResults();
+    resultsEl?.querySelectorAll<HTMLButtonElement>('[data-cmd-index]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.cmdIndex);
+        launchCommandResult(currentResults[idx]);
+      });
+    });
+  };
+
+  bindResultClicks();
+
+  document.getElementById('close-cmd-palette')?.addEventListener('click', () => {
+    isCommandPaletteOpen = false;
+    render();
+  });
+
+  backdrop?.addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) {
+      isCommandPaletteOpen = false;
+      render();
+    }
+  });
+
+  input?.addEventListener('input', () => {
+    commandQuery = input.value;
+    commandActiveIndex = 0;
+    if (resultsEl) {
+      resultsEl.innerHTML = renderCommandPaletteResults(getCommandResults());
+      bindResultClicks();
+    }
+  });
+
+  input?.addEventListener('keydown', (e) => {
+    const currentResults = getCommandResults();
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (currentResults.length > 0) {
+        commandActiveIndex = (commandActiveIndex + 1) % currentResults.length;
+        if (resultsEl) {
+          resultsEl.innerHTML = renderCommandPaletteResults(currentResults);
+          bindResultClicks();
+        }
+      }
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (currentResults.length > 0) {
+        commandActiveIndex = (commandActiveIndex - 1 + currentResults.length) % currentResults.length;
+        if (resultsEl) {
+          resultsEl.innerHTML = renderCommandPaletteResults(currentResults);
+          bindResultClicks();
+        }
+      }
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      const chosen = currentResults[Math.min(commandActiveIndex, Math.max(0, currentResults.length - 1))];
+      launchCommandResult(chosen);
+    }
+  });
+}
+
 function attachNavAndChromeEvents(): void {
+  attachCommandPaletteEvents();
+
   document.getElementById('open-theme-modal')?.addEventListener('click', () => {
     isThemeModalOpen = true;
     render();
@@ -1753,12 +1993,31 @@ function attachWorkspaceEvents(calc: CalculatorMeta): void {
 
   const spec = CALCULATOR_SPECS[calc.slug];
 
-  document.getElementById('workspace-reset-btn')?.addEventListener('click', () => {
-    activeValues[calc.slug] = Object.fromEntries(spec.fields.map((f) => [f.key, f.defaultValue]));
-    render();
+  const values = getCalcValues(calc.slug, spec);
+
+  document.getElementById('workspace-share-link-btn')?.addEventListener('click', async () => {
+    const shareBtn = document.getElementById('workspace-share-link-btn');
+    const qs = encodeScenarioParams(spec, values);
+    const nextPath = qs ? `${BASE_URL}${calc.slug}?${qs}` : `${BASE_URL}${calc.slug}`;
+    lastHydratedUrlKey = `${calc.slug}|${qs ? `?${qs}` : ''}`;
+    window.history.replaceState({}, '', nextPath);
+    const shareUrl = buildShareableScenarioUrl(window.location.origin, BASE_URL, calc.slug, spec, values);
+    const copied = await copyTextToClipboard(shareUrl);
+    if (shareBtn) {
+      shareBtn.textContent = copied ? '✓ Copied Link' : '✓ URL Updated';
+      window.setTimeout(() => {
+        const currentBtn = document.getElementById('workspace-share-link-btn');
+        if (currentBtn) currentBtn.textContent = '🔗 Copy Link';
+      }, 1800);
+    }
   });
 
-  const values = getCalcValues(calc.slug, spec);
+  document.getElementById('workspace-reset-btn')?.addEventListener('click', () => {
+    activeValues[calc.slug] = Object.fromEntries(spec.fields.map((f) => [f.key, f.defaultValue]));
+    lastHydratedUrlKey = '';
+    window.history.replaceState({}, '', `${BASE_URL}${calc.slug}`);
+    render();
+  });
   document.getElementById('milestone-panel')?.addEventListener('click', (e) => {
     const btn = (e.target as HTMLElement | null)?.closest('#download-milestone-csv');
     if (!btn) return;
@@ -1856,13 +2115,38 @@ function attachWorkspaceEvents(calc: CalculatorMeta): void {
     syncSliderFill(rangeEl);
 
     numEl?.addEventListener('input', () => {
-      const parsed = Number(numEl.value);
-      values[f.key] = Number.isFinite(parsed) ? parsed : 0;
+      const parsed = parseIndianShorthand(numEl.value);
+      if (parsed === null) return;
+      values[f.key] = parsed;
       if (rangeEl) {
         rangeEl.value = String(values[f.key]);
         syncSliderFill(rangeEl);
       }
+      updateResults(false);
+    });
+
+    const commitShorthandInput = () => {
+      if (!numEl) return;
+      const parsed = parseIndianShorthand(numEl.value);
+      let next = parsed !== null ? parsed : values[f.key];
+      if (typeof f.min === 'number') next = Math.max(f.min, next);
+      if (typeof f.max === 'number') next = Math.min(f.max, next);
+      values[f.key] = next;
+      numEl.value = String(Number(next.toFixed(4)));
+      if (rangeEl) {
+        rangeEl.value = String(next);
+        syncSliderFill(rangeEl);
+      }
       updateResults(true);
+    };
+
+    numEl?.addEventListener('blur', commitShorthandInput);
+    numEl?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        commitShorthandInput();
+        numEl.blur();
+      }
     });
 
     rangeEl?.addEventListener('input', () => {
@@ -2284,6 +2568,7 @@ function render(): void {
       ${renderMobileBottomNav(route)}
       ${renderThemeModal()}
       ${renderGetAppModal()}
+      ${renderCommandPaletteModal()}
       ${renderLightboxModal()}
       ${renderAnalyticsConsentBar()}
       ${renderPwaUpdateToast()}
@@ -2336,11 +2621,24 @@ document.addEventListener('click', (e) => {
 window.addEventListener('keydown', (e) => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
     e.preventDefault();
-    const searchEl = document.getElementById('catalog-search') as HTMLInputElement | null;
-    searchEl?.focus();
-    searchEl?.select();
+    openCommandPalette();
+    return;
+  }
+  if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+    const active = document.activeElement as HTMLElement | null;
+    const tag = active?.tagName;
+    if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT' && !active?.isContentEditable) {
+      e.preventDefault();
+      openCommandPalette();
+      return;
+    }
   }
   if (e.key === 'Escape') {
+    if (isCommandPaletteOpen) {
+      isCommandPaletteOpen = false;
+      render();
+      return;
+    }
     const searchDrop = document.getElementById('topbar-search-dropdown');
     if (searchDrop && !searchDrop.hidden) {
       searchDrop.hidden = true;
