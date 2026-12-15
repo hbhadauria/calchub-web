@@ -81,6 +81,8 @@ import {
   type MissionFilter
 } from './pages/learnPage';
 import { downloadMoneyIqCard } from './ui/moneyIqCard';
+import { buildVerdictHeadline, getChainedNextSteps } from './logic/verdictAndChaining';
+import { downloadVerdictCard } from './ui/verdictShareCard';
 import {
   animateMetric,
   attachCardTilt,
@@ -1256,13 +1258,21 @@ function renderResultPanelHtml(
   const colors = getChartColors();
   const prevNumeric = lastPrimaryNumeric[calc.slug] ?? out.primaryNumeric;
   lastPrimaryNumeric[calc.slug] = out.primaryNumeric;
+  const verdictHeadline = buildVerdictHeadline(calc.slug, calc.name, values, out);
+  const chainedSteps = getChainedNextSteps(calc.slug, values, out);
 
   const html = `
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+    <div class="result-panel-head">
       <span class="cat-badge cat-${calc.category}">${calc.category}</span>
-      <span style="font-size:12px;color:var(--ink-muted);">Client-side · Instant</span>
+      <div class="result-panel-head-actions">
+        <span style="font-size:12px;color:var(--ink-muted);">Client-side · Instant</span>
+        <button type="button" class="btn btn-card-share" id="download-verdict-card" title="Download offline summary card PNG">
+          🖼 Share Card
+        </button>
+      </div>
     </div>
-    <div style="margin-top:14px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--ink-secondary);">
+    <p class="verdict-headline">${escapeHtml(verdictHeadline)}</p>
+    <div style="margin-top:10px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--ink-secondary);">
       ${escapeHtml(out.primaryLabel)}
     </div>
     <div class="kpi-primary tnum" id="primary-kpi-value">${escapeHtml(out.primaryFormatted)}</div>
@@ -1310,6 +1320,28 @@ function renderResultPanelHtml(
     </div>
 
     <div class="formula-box">Formula: ${escapeHtml(calc.formula)}</div>
+
+    ${
+      chainedSteps.length > 0
+        ? `
+      <div class="chain-strip" aria-label="Next logical step">
+        <div class="chain-strip-label">Next Logical Step</div>
+        <div class="chain-strip-grid">
+          ${chainedSteps
+            .map(
+              (step, idx) => `
+                <button type="button" class="chain-card" data-chain-index="${idx}">
+                  <strong>${escapeHtml(step.title)}</strong>
+                  <span>${escapeHtml(step.subtitle)}</span>
+                </button>
+              `
+            )
+            .join('')}
+        </div>
+      </div>
+    `
+        : ''
+    }
 
     <div class="calc-disclaimer">
       <span>Results are for educational estimation only. Verify important financial decisions independently.</span>
@@ -2036,6 +2068,35 @@ function attachWorkspaceEvents(calc: CalculatorMeta): void {
     a.click();
     URL.revokeObjectURL(url);
     trackCsvExport(calc.slug);
+  });
+
+  document.getElementById('result-panel')?.addEventListener('click', (e) => {
+    const target = e.target as HTMLElement | null;
+    if (!target) return;
+
+    if (target.closest('#download-verdict-card')) {
+      const evaluated = spec.evaluate(values);
+      downloadVerdictCard({
+        slug: calc.slug,
+        calculatorName: calc.name,
+        category: calc.category,
+        verdictHeadline: buildVerdictHeadline(calc.slug, calc.name, values, evaluated),
+        evaluated,
+        skin: themeSettings.skin
+      });
+      return;
+    }
+
+    const chainBtn = target.closest<HTMLElement>('[data-chain-index]');
+    if (chainBtn) {
+      const idx = Number(chainBtn.dataset.chainIndex);
+      const evaluated = spec.evaluate(values);
+      const steps = getChainedNextSteps(calc.slug, values, evaluated);
+      const step = steps[idx];
+      if (step) {
+        navigateTo(step.targetSlug, false, { prefill: step.prefillInputs });
+      }
+    }
   });
 
   const updateResults = (animatePrimary: boolean) => {

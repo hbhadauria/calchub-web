@@ -4228,3 +4228,94 @@ h3,
   color: var(--ink-primary);
   border: 1px solid var(--border-card);
 }
+
+/* ==========================================================================
+   Verdict Headline, Share Card Action & Calculator Chaining
+   ========================================================================== */
+.result-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.result-panel-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-card-share {
+  min-height: 32px;
+  padding: 0 11px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.verdict-headline {
+  margin: 12px 0 2px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-low);
+  border: 1px solid var(--border-card);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--ink-primary);
+}
+
+.chain-strip {
+  margin-top: 14px;
+  display: grid;
+  gap: 8px;
+}
+
+.chain-strip-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.chain-strip-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 8px;
+}
+
+.chain-card {
+  width: 100%;
+  text-align: left;
+  padding: 11px 13px;
+  border-radius: 14px;
+  border: 1px solid var(--border-card);
+  background: var(--surface-low);
+  color: var(--ink-primary);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: border-color 150ms ease, transform 150ms ease;
+}
+
+.chain-card:hover {
+  border-color: var(--accent-primary);
+  transform: translateY(-1px);
+}
+
+.chain-card strong {
+  font-size: 13px;
+  color: var(--accent-primary);
+}
+
+.chain-card span {
+  font-size: 11.5px;
+  color: var(--ink-secondary);
+  line-height: 1.35;
+}
+
+:root[data-skin="minimal_black"] .chain-card strong {
+  color: var(--ink-primary);
+}
