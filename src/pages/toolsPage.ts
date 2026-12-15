@@ -124,15 +124,15 @@ function renderUtilitiesTab(state: ToolsPageState): string {
     <div class="tools-inputs-bar panel">
       <div class="tools-field">
         <label for="tools-amount-input">Amount (₹)</label>
-        <input id="tools-amount-input" class="num-input tnum" type="text" inputmode="decimal" value="${state.amountInr}" />
+        <input id="tools-amount-input" class="number-input tnum" type="text" inputmode="decimal" value="${state.amountInr}" />
       </div>
       <div class="tools-field">
         <label for="tools-return-input">Expected Return (% p.a.)</label>
-        <input id="tools-return-input" class="num-input tnum" type="number" min="4" max="24" step="0.5" value="${state.expectedReturn}" />
+        <input id="tools-return-input" class="number-input tnum" type="number" min="4" max="24" step="0.5" value="${state.expectedReturn}" />
       </div>
       <div class="tools-field">
         <label for="tools-inflation-input">Expected Inflation (% p.a.)</label>
-        <input id="tools-inflation-input" class="num-input tnum" type="number" min="2" max="12" step="0.5" value="${state.inflationRate}" />
+        <input id="tools-inflation-input" class="number-input tnum" type="number" min="2" max="12" step="0.5" value="${state.inflationRate}" />
       </div>
     </div>
     <div id="tools-utilities-results">
@@ -189,19 +189,19 @@ function renderCompareTab(state: ToolsPageState): string {
     <div class="tools-inputs-bar panel">
       <div class="tools-field">
         <label for="tools-compare-surplus">Monthly Surplus (₹)</label>
-        <input id="tools-compare-surplus" class="num-input tnum" type="text" inputmode="decimal" value="${state.monthlySurplus}" />
+        <input id="tools-compare-surplus" class="number-input tnum" type="text" inputmode="decimal" value="${state.monthlySurplus}" />
       </div>
       <div class="tools-field">
         <label for="tools-compare-years">Horizon (Years)</label>
-        <input id="tools-compare-years" class="num-input tnum" type="number" min="1" max="30" step="1" value="${state.horizonYears}" />
+        <input id="tools-compare-years" class="number-input tnum" type="number" min="1" max="30" step="1" value="${state.horizonYears}" />
       </div>
       <div class="tools-field">
         <label for="tools-compare-sip-rate">SIP Return (% p.a.)</label>
-        <input id="tools-compare-sip-rate" class="num-input tnum" type="number" min="6" max="20" step="0.5" value="${state.sipReturnRate}" />
+        <input id="tools-compare-sip-rate" class="number-input tnum" type="number" min="6" max="20" step="0.5" value="${state.sipReturnRate}" />
       </div>
       <div class="tools-field">
         <label for="tools-compare-loan-rate">Loan Rate (% p.a.)</label>
-        <input id="tools-compare-loan-rate" class="num-input tnum" type="number" min="5" max="16" step="0.25" value="${state.loanInterestRate}" />
+        <input id="tools-compare-loan-rate" class="number-input tnum" type="number" min="5" max="16" step="0.25" value="${state.loanInterestRate}" />
       </div>
     </div>
     <div id="tools-compare-results">

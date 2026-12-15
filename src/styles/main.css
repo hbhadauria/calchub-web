@@ -984,7 +984,9 @@ h3,
 .preset-row .chip.active,
 .toggle-pill-group .chip.active,
 .guess-snap-row .chip.active,
-.learn-mission-filters .chip.active {
+.learn-mission-filters .chip.active,
+.tools-tabs .chip.active,
+.tools-formula-controls .chip.active {
   background: var(--cta-gradient);
   color: var(--cta-ink);
 }
@@ -4353,6 +4355,11 @@ h3,
   font-size: 12px;
   font-weight: 700;
   color: var(--ink-secondary);
+}
+
+.tools-field .number-input {
+  width: 100%;
+  text-align: left;
 }
 
 .tools-grid {
