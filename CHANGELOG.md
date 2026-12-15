@@ -4,6 +4,9 @@ All notable changes to CalcHub Web will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+- **Page Metadata & Static Content**: Added descriptive static page content and route metadata across calculator and info pages
+
 ## [1.1.1] - 2026-12-03
 
 ### Fixed
