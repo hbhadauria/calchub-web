@@ -1,105 +1,1363 @@
 {
-  "schemaVersion": 1,
-  "description": "Shared financial parity test vectors synchronized with CalcHub Android (domain/logic/).",
+  "schemaVersion": 2,
+  "description": "Shared financial parity test vectors across all 42 calculators synchronized with CalcHub Android (domain/logic/).",
   "tolerance": 0.01,
   "vectors": {
     "sip": [
       {
         "name": "standard 10k/mo @ 12% for 10y",
-        "input": { "monthlyInvestment": 10000, "expectedReturnRate": 12, "timePeriodYears": 10 },
-        "expected": { "investedAmount": 1200000, "estimatedReturns": 1123390.76, "totalValue": 2323390.76 }
+        "input": {
+          "monthlyInvestment": 10000,
+          "expectedReturnRate": 12,
+          "timePeriodYears": 10
+        },
+        "expected": {
+          "investedAmount": 1200000,
+          "estimatedReturns": 1123390.76,
+          "totalValue": 2323390.76
+        }
       },
       {
         "name": "zero return rate returns principal only",
-        "input": { "monthlyInvestment": 5000, "expectedReturnRate": 0, "timePeriodYears": 5 },
-        "expected": { "investedAmount": 300000, "estimatedReturns": 0, "totalValue": 300000 }
+        "input": {
+          "monthlyInvestment": 5000,
+          "expectedReturnRate": 0,
+          "timePeriodYears": 5
+        },
+        "expected": {
+          "investedAmount": 300000,
+          "estimatedReturns": 0,
+          "totalValue": 300000
+        }
       },
       {
         "name": "zero monthly investment guards to zero",
-        "input": { "monthlyInvestment": 0, "expectedReturnRate": 12, "timePeriodYears": 5 },
-        "expected": { "investedAmount": 0, "estimatedReturns": 0, "totalValue": 0 }
+        "input": {
+          "monthlyInvestment": 0,
+          "expectedReturnRate": 12,
+          "timePeriodYears": 5
+        },
+        "expected": {
+          "investedAmount": 0,
+          "estimatedReturns": 0,
+          "totalValue": 0
+        }
+      }
+    ],
+    "step-up-sip": [
+      {
+        "name": "10k/mo +10% step-up @ 12% for 10y",
+        "input": {
+          "initialMonthly": 10000,
+          "annualStepUpPct": 10,
+          "annualReturnPct": 12,
+          "years": 10
+        },
+        "expected": {
+          "investedAmount": 1912490.95,
+          "estimatedReturns": 1461835.31,
+          "totalValue": 3374326.26,
+          "finalMonthlySip": 23579.48
+        }
+      },
+      {
+        "name": "zero monthly investment guards to zero",
+        "input": {
+          "initialMonthly": 0,
+          "annualStepUpPct": 10,
+          "annualReturnPct": 12,
+          "years": 10
+        },
+        "expected": {
+          "investedAmount": 0,
+          "estimatedReturns": 0,
+          "totalValue": 0,
+          "finalMonthlySip": 0
+        }
       }
     ],
     "lumpsum": [
       {
         "name": "standard 1L @ 12% for 5y",
-        "input": { "totalInvestment": 100000, "expectedReturnRate": 12, "timePeriodYears": 5 },
-        "expected": { "investedAmount": 100000, "estimatedReturns": 76234.17, "totalValue": 176234.17 }
+        "input": {
+          "totalInvestment": 100000,
+          "expectedReturnRate": 12,
+          "timePeriodYears": 5
+        },
+        "expected": {
+          "investedAmount": 100000,
+          "estimatedReturns": 76234.17,
+          "totalValue": 176234.17
+        }
       },
       {
         "name": "zero duration returns principal",
-        "input": { "totalInvestment": 100000, "expectedReturnRate": 12, "timePeriodYears": 0 },
-        "expected": { "investedAmount": 100000, "estimatedReturns": 0, "totalValue": 100000 }
+        "input": {
+          "totalInvestment": 100000,
+          "expectedReturnRate": 12,
+          "timePeriodYears": 0
+        },
+        "expected": {
+          "investedAmount": 100000,
+          "estimatedReturns": 0,
+          "totalValue": 100000
+        }
       },
       {
         "name": "negative rate guards to zero",
-        "input": { "totalInvestment": 100000, "expectedReturnRate": -5, "timePeriodYears": 5 },
-        "expected": { "investedAmount": 0, "estimatedReturns": 0, "totalValue": 0 }
+        "input": {
+          "totalInvestment": 100000,
+          "expectedReturnRate": -5,
+          "timePeriodYears": 5
+        },
+        "expected": {
+          "investedAmount": 0,
+          "estimatedReturns": 0,
+          "totalValue": 0
+        }
       }
     ],
     "fd": [
       {
         "name": "standard 1L @ 7% quarterly for 5y",
-        "input": { "totalInvestment": 100000, "rateOfInterest": 7, "timePeriodYears": 5, "compoundingFrequency": 4 },
-        "expected": { "investedAmount": 100000, "estimatedReturns": 41477.82, "totalValue": 141477.82 }
+        "input": {
+          "totalInvestment": 100000,
+          "rateOfInterest": 7,
+          "timePeriodYears": 5,
+          "compoundingFrequency": 4
+        },
+        "expected": {
+          "investedAmount": 100000,
+          "estimatedReturns": 41477.82,
+          "totalValue": 141477.82
+        }
       },
       {
         "name": "zero interest returns principal",
-        "input": { "totalInvestment": 50000, "rateOfInterest": 0, "timePeriodYears": 3, "compoundingFrequency": 4 },
-        "expected": { "investedAmount": 50000, "estimatedReturns": 0, "totalValue": 50000 }
+        "input": {
+          "totalInvestment": 50000,
+          "rateOfInterest": 0,
+          "timePeriodYears": 3,
+          "compoundingFrequency": 4
+        },
+        "expected": {
+          "investedAmount": 50000,
+          "estimatedReturns": 0,
+          "totalValue": 50000
+        }
+      }
+    ],
+    "ppf": [
+      {
+        "name": "1.5L/yr @ 7.1% for 15y",
+        "input": {
+          "yearlyInvestment": 150000,
+          "interestRate": 7.1,
+          "timePeriodYears": 15
+        },
+        "expected": {
+          "investedAmount": 2250000,
+          "estimatedReturns": 1818209.22,
+          "totalValue": 4068209.22
+        }
+      },
+      {
+        "name": "extended 25y @ 7.1%",
+        "input": {
+          "yearlyInvestment": 150000,
+          "interestRate": 7.1,
+          "timePeriodYears": 25
+        },
+        "expected": {
+          "investedAmount": 3750000,
+          "estimatedReturns": 6558014.97,
+          "totalValue": 10308014.97
+        }
+      }
+    ],
+    "rd": [
+      {
+        "name": "5k/mo @ 7% for 5y",
+        "input": {
+          "monthlyDeposit": 5000,
+          "interestRate": 7,
+          "timePeriodYears": 5
+        },
+        "expected": {
+          "investedAmount": 300000,
+          "estimatedReturns": 59663.95,
+          "totalValue": 359663.95
+        }
+      },
+      {
+        "name": "zero interest returns principal only",
+        "input": {
+          "monthlyDeposit": 5000,
+          "interestRate": 0,
+          "timePeriodYears": 3
+        },
+        "expected": {
+          "investedAmount": 180000,
+          "estimatedReturns": 0,
+          "totalValue": 180000
+        }
+      }
+    ],
+    "ssy": [
+      {
+        "name": "1.5L/yr @ 8.2% for 21y maturity",
+        "input": {
+          "yearlyDeposit": 150000,
+          "interestRate": 8.2,
+          "timePeriodYears": 21
+        },
+        "expected": {
+          "investedAmount": 2250000,
+          "estimatedReturns": 4932119.17,
+          "totalValue": 7182119.17
+        }
+      },
+      {
+        "name": "15y deposit only @ 8.2%",
+        "input": {
+          "yearlyDeposit": 100000,
+          "interestRate": 8.2,
+          "timePeriodYears": 15
+        },
+        "expected": {
+          "investedAmount": 1500000,
+          "estimatedReturns": 1483992.88,
+          "totalValue": 2983992.88
+        }
+      }
+    ],
+    "epf": [
+      {
+        "name": "15k/mo @ 8.25% for 20y",
+        "input": {
+          "monthlyContribution": 15000,
+          "interestRate": 8.25,
+          "timePeriodYears": 20
+        },
+        "expected": {
+          "investedAmount": 3600000,
+          "estimatedReturns": 5247296.67,
+          "totalValue": 8847296.67
+        }
+      },
+      {
+        "name": "zero rate returns total contributions",
+        "input": {
+          "monthlyContribution": 10000,
+          "interestRate": 0,
+          "timePeriodYears": 5
+        },
+        "expected": {
+          "investedAmount": 600000,
+          "estimatedReturns": 0,
+          "totalValue": 600000
+        }
+      }
+    ],
+    "nsc": [
+      {
+        "name": "1L @ 7.7% for 5y",
+        "input": {
+          "investment": 100000,
+          "interestRate": 7.7
+        },
+        "expected": {
+          "investedAmount": 100000,
+          "estimatedReturns": 44903.38,
+          "totalValue": 144903.38
+        }
+      },
+      {
+        "name": "negative investment guards to zero",
+        "input": {
+          "investment": -5000,
+          "interestRate": 7.7
+        },
+        "expected": {
+          "investedAmount": 0,
+          "estimatedReturns": 0,
+          "totalValue": 0
+        }
+      }
+    ],
+    "swp": [
+      {
+        "name": "20L corpus withdrawing 15k/mo @ 8% for 10y",
+        "input": {
+          "totalInvestment": 2000000,
+          "withdrawalPerMonth": 15000,
+          "expectedReturnRate": 8,
+          "timePeriodYears": 10
+        },
+        "expected": {
+          "initialInvestment": 2000000,
+          "totalWithdrawn": 1800000,
+          "finalBalance": 1695089.94
+        }
+      },
+      {
+        "name": "corpus depletes before end of tenure",
+        "input": {
+          "totalInvestment": 500000,
+          "withdrawalPerMonth": 25000,
+          "expectedReturnRate": 6,
+          "timePeriodYears": 5
+        },
+        "expected": {
+          "initialInvestment": 500000,
+          "totalWithdrawn": 528125.3,
+          "finalBalance": 0
+        }
+      }
+    ],
+    "mf-returns": [
+      {
+        "name": "1L @ 14.8% for 5y",
+        "input": {
+          "totalInvestment": 100000,
+          "expectedReturnRate": 14.8,
+          "timePeriodYears": 5
+        },
+        "expected": {
+          "investedAmount": 100000,
+          "estimatedReturns": 99392.79,
+          "totalValue": 199392.79,
+          "absoluteReturnPct": 99.39
+        }
+      },
+      {
+        "name": "zero duration returns zero return pct",
+        "input": {
+          "totalInvestment": 100000,
+          "expectedReturnRate": 12,
+          "timePeriodYears": 0
+        },
+        "expected": {
+          "investedAmount": 100000,
+          "estimatedReturns": 0,
+          "totalValue": 100000,
+          "absoluteReturnPct": 0
+        }
+      }
+    ],
+    "goal-sip": [
+      {
+        "name": "1Cr target @ 12% for 15y without inflation",
+        "input": {
+          "targetCorpus": 10000000,
+          "expectedReturnRate": 12,
+          "timePeriodYears": 15,
+          "inflationRate": 0
+        },
+        "expected": {
+          "requiredMonthlySip": 19818.62,
+          "inflationAdjustedTarget": 10000000,
+          "totalInvested": 3567351.6,
+          "wealthGain": 6432648.4
+        }
+      },
+      {
+        "name": "50L target @ 12% for 10y with 6% inflation",
+        "input": {
+          "targetCorpus": 5000000,
+          "expectedReturnRate": 12,
+          "timePeriodYears": 10,
+          "inflationRate": 6
+        },
+        "expected": {
+          "requiredMonthlySip": 38539.53,
+          "inflationAdjustedTarget": 8954238.48,
+          "totalInvested": 4624743.43,
+          "wealthGain": 4329495.05
+        }
+      }
+    ],
+    "spend-vs-invest": [
+      {
+        "name": "5k/mo spend vs 12% SIP for 15y @ 6% inflation",
+        "input": {
+          "monthlySpend": 5000,
+          "expectedReturnPct": 12,
+          "years": 15,
+          "inflationPct": 6
+        },
+        "expected": {
+          "totalSpent": 900000,
+          "futureValueIfInvested": 2522880,
+          "opportunityCostGain": 1622880,
+          "inflationAdjustedValue": 1052709.68
+        }
+      },
+      {
+        "name": "zero inflation keeps real value equal to future value",
+        "input": {
+          "monthlySpend": 10000,
+          "expectedReturnPct": 10,
+          "years": 10,
+          "inflationPct": 0
+        },
+        "expected": {
+          "totalSpent": 1200000,
+          "futureValueIfInvested": 2065520.2,
+          "opportunityCostGain": 865520.2,
+          "inflationAdjustedValue": 2065520.2
+        }
       }
     ],
     "emi": [
       {
         "name": "standard 10L @ 10% for 5y",
-        "input": { "loanAmount": 1000000, "interestRate": 10, "tenureYears": 5 },
-        "expected": { "monthlyEmi": 21247.04, "totalInterest": 274822.68, "totalPayable": 1274822.68 }
+        "input": {
+          "loanAmount": 1000000,
+          "interestRate": 10,
+          "tenureYears": 5
+        },
+        "expected": {
+          "monthlyEmi": 21247.04,
+          "totalInterest": 274822.68,
+          "totalPayable": 1274822.68
+        }
       },
       {
         "name": "zero interest divides principal evenly",
-        "input": { "loanAmount": 120000, "interestRate": 0, "tenureYears": 1 },
-        "expected": { "monthlyEmi": 10000, "totalInterest": 0, "totalPayable": 120000 }
+        "input": {
+          "loanAmount": 120000,
+          "interestRate": 0,
+          "tenureYears": 1
+        },
+        "expected": {
+          "monthlyEmi": 10000,
+          "totalInterest": 0,
+          "totalPayable": 120000
+        }
       },
       {
         "name": "zero tenure guards to zero",
-        "input": { "loanAmount": 100000, "interestRate": 9, "tenureYears": 0 },
-        "expected": { "monthlyEmi": 0, "totalInterest": 0, "totalPayable": 0 }
+        "input": {
+          "loanAmount": 100000,
+          "interestRate": 9,
+          "tenureYears": 0
+        },
+        "expected": {
+          "monthlyEmi": 0,
+          "totalInterest": 0,
+          "totalPayable": 0
+        }
+      }
+    ],
+    "home-loan-emi": [
+      {
+        "name": "50L @ 8.5% for 20y",
+        "input": {
+          "loanAmount": 5000000,
+          "interestRate": 8.5,
+          "tenureYears": 20
+        },
+        "expected": {
+          "monthlyEmi": 43391.16,
+          "totalInterest": 5413878.8,
+          "totalPayable": 10413878.8
+        }
+      },
+      {
+        "name": "zero interest divides evenly",
+        "input": {
+          "loanAmount": 2400000,
+          "interestRate": 0,
+          "tenureYears": 10
+        },
+        "expected": {
+          "monthlyEmi": 20000,
+          "totalInterest": 0,
+          "totalPayable": 2400000
+        }
+      }
+    ],
+    "car-loan-emi": [
+      {
+        "name": "10L @ 9.2% for 5y",
+        "input": {
+          "loanAmount": 1000000,
+          "interestRate": 9.2,
+          "tenureYears": 5
+        },
+        "expected": {
+          "monthlyEmi": 20855.56,
+          "totalInterest": 251333.36,
+          "totalPayable": 1251333.36
+        }
+      },
+      {
+        "name": "zero loan guards to zero",
+        "input": {
+          "loanAmount": 0,
+          "interestRate": 9.2,
+          "tenureYears": 5
+        },
+        "expected": {
+          "monthlyEmi": 0,
+          "totalInterest": 0,
+          "totalPayable": 0
+        }
+      }
+    ],
+    "flat-vs-reducing": [
+      {
+        "name": "5L @ 10% for 5y",
+        "input": {
+          "loanAmount": 500000,
+          "flatRate": 10,
+          "tenureYears": 5
+        },
+        "expected": {
+          "flatEmi": 12500,
+          "reducingEmi": 10623.52,
+          "monthlyDifference": 1876.48,
+          "totalSaved": 112588.66
+        }
+      },
+      {
+        "name": "zero rate gives identical EMIs",
+        "input": {
+          "loanAmount": 300000,
+          "flatRate": 0,
+          "tenureYears": 3
+        },
+        "expected": {
+          "flatEmi": 8333.33,
+          "reducingEmi": 8333.33,
+          "monthlyDifference": 0,
+          "totalSaved": 0
+        }
+      }
+    ],
+    "loan-prepayment": [
+      {
+        "name": "50L @ 8.5% 20y + 5k/mo + 2L lump at month 12",
+        "input": {
+          "loanAmount": 5000000,
+          "interestRate": 8.5,
+          "tenureYears": 20,
+          "extraMonthlyPayment": 5000,
+          "lumpSumPrepayment": 200000,
+          "lumpSumAtMonth": 12
+        },
+        "expected": {
+          "baseEmi": 43391.16,
+          "baseTotalInterest": 5413878.8,
+          "newTotalInterest": 3569160.49,
+          "interestSaved": 1844718.31,
+          "baseMonths": 240,
+          "newMonths": 173,
+          "monthsSaved": 67
+        }
+      },
+      {
+        "name": "zero prepayment saves zero interest",
+        "input": {
+          "loanAmount": 1000000,
+          "interestRate": 9,
+          "tenureYears": 10,
+          "extraMonthlyPayment": 0,
+          "lumpSumPrepayment": 0,
+          "lumpSumAtMonth": 12
+        },
+        "expected": {
+          "baseEmi": 12667.58,
+          "baseTotalInterest": 520109.29,
+          "newTotalInterest": 520109.29,
+          "interestSaved": 0,
+          "baseMonths": 120,
+          "newMonths": 120,
+          "monthsSaved": 0
+        }
+      }
+    ],
+    "credit-card-emi": [
+      {
+        "name": "1L balance @ 36% APR paying 10k/mo vs 5% min due",
+        "input": {
+          "balance": 100000,
+          "annualInterestRate": 36,
+          "monthlyPayment": 10000,
+          "minDuePercent": 5
+        },
+        "expected": {
+          "fixedMonths": 13,
+          "fixedTotalInterest": 20675.47,
+          "fixedTotalPaid": 120675.47,
+          "minDueMonths": 180,
+          "minDueTotalInterest": 136142.29,
+          "minDueTotalPaid": 236142.29,
+          "interestSaved": 115466.82,
+          "willPayOffFixed": true
+        }
+      },
+      {
+        "name": "fixed payment below monthly interest caps at 600 months",
+        "input": {
+          "balance": 100000,
+          "annualInterestRate": 48,
+          "monthlyPayment": 2000,
+          "minDuePercent": 5
+        },
+        "expected": {
+          "fixedMonths": 600,
+          "fixedTotalInterest": 2400000,
+          "fixedTotalPaid": 1200000,
+          "minDueMonths": 308,
+          "minDueTotalInterest": 324144.35,
+          "minDueTotalPaid": 424144.35,
+          "interestSaved": 0,
+          "willPayOffFixed": false
+        }
+      }
+    ],
+    "buy-vs-rent": [
+      {
+        "name": "1Cr property 20% down @ 8.5% vs 30k rent",
+        "input": {
+          "propertyPrice": 10000000,
+          "downPaymentPct": 20,
+          "loanRatePct": 8.5,
+          "tenureYears": 20,
+          "monthlyRent": 30000,
+          "rentEscalationPct": 5,
+          "propertyAppreciationPct": 6,
+          "sipReturnPct": 12
+        },
+        "expected": {
+          "buyNetWealth": 32071354.72,
+          "rentInvestNetWealth": 49660188.85,
+          "monthlyEmi": 69425.86,
+          "futurePropertyValue": 32071354.72,
+          "totalRentPaid": 11903743.48,
+          "wealthDifference": 17588834.13,
+          "isBuyingBetter": false
+        }
+      },
+      {
+        "name": "100% down payment produces zero EMI",
+        "input": {
+          "propertyPrice": 5000000,
+          "downPaymentPct": 100,
+          "loanRatePct": 8.5,
+          "tenureYears": 15,
+          "monthlyRent": 20000,
+          "rentEscalationPct": 5,
+          "propertyAppreciationPct": 6,
+          "sipReturnPct": 12
+        },
+        "expected": {
+          "buyNetWealth": 11982790.97,
+          "rentInvestNetWealth": 17046827.84,
+          "monthlyEmi": 0,
+          "futurePropertyValue": 11982790.97,
+          "totalRentPaid": 5178855.26,
+          "wealthDifference": 5064036.88,
+          "isBuyingBetter": false
+        }
+      }
+    ],
+    "income-tax": [
+      {
+        "name": "12.5L income pays zero under FY26 New Regime",
+        "input": {
+          "annualIncome": 1250000,
+          "deductions": 0
+        },
+        "expected": {
+          "oldTaxPayable": 195000,
+          "oldNetIncome": 1055000,
+          "newTaxPayable": 0,
+          "newNetIncome": 1250000
+        }
+      },
+      {
+        "name": "18L income with 2L deductions across Old vs FY26 New",
+        "input": {
+          "annualIncome": 1800000,
+          "deductions": 200000
+        },
+        "expected": {
+          "oldTaxPayable": 304200,
+          "oldNetIncome": 1495800,
+          "newTaxPayable": 150800,
+          "newNetIncome": 1649200
+        }
+      }
+    ],
+    "gst": [
+      {
+        "name": "1000 @ 18% GST exclusive",
+        "input": {
+          "amount": 1000,
+          "gstRate": 18,
+          "isInclusive": false
+        },
+        "expected": {
+          "baseAmount": 1000,
+          "gstAmount": 180,
+          "totalAmount": 1180
+        }
+      },
+      {
+        "name": "1180 @ 18% GST inclusive",
+        "input": {
+          "amount": 1180,
+          "gstRate": 18,
+          "isInclusive": true
+        },
+        "expected": {
+          "baseAmount": 1000,
+          "gstAmount": 180,
+          "totalAmount": 1180
+        }
+      }
+    ],
+    "hra": [
+      {
+        "name": "metro city 6L basic / 2.4L HRA / 3L rent",
+        "input": {
+          "basicSalary": 600000,
+          "hraReceived": 240000,
+          "rentPaid": 300000,
+          "isMetroCity": true
+        },
+        "expected": {
+          "hraReceived": 240000,
+          "exemptAmount": 240000,
+          "taxableHra": 0
+        }
+      },
+      {
+        "name": "non-metro city 40% basic cap",
+        "input": {
+          "basicSalary": 600000,
+          "hraReceived": 300000,
+          "rentPaid": 360000,
+          "isMetroCity": false
+        },
+        "expected": {
+          "hraReceived": 300000,
+          "exemptAmount": 240000,
+          "taxableHra": 60000
+        }
+      }
+    ],
+    "tds": [
+      {
+        "name": "1L gross @ 10% TDS",
+        "input": {
+          "amount": 100000,
+          "tdsRate": 10
+        },
+        "expected": {
+          "grossAmount": 100000,
+          "tdsDeducted": 10000,
+          "netAmount": 90000
+        }
+      },
+      {
+        "name": "rate above 100% clamps to 100%",
+        "input": {
+          "amount": 50000,
+          "tdsRate": 150
+        },
+        "expected": {
+          "grossAmount": 50000,
+          "tdsDeducted": 50000,
+          "netAmount": 0
+        }
+      }
+    ],
+    "capital-gains": [
+      {
+        "name": "equity LTCG 18m with 1.25L exemption",
+        "input": {
+          "purchaseValue": 500000,
+          "saleValue": 800000,
+          "holdingMonths": 18,
+          "isEquity": true
+        },
+        "expected": {
+          "capitalGain": 300000,
+          "taxableGain": 175000,
+          "totalTax": 22750,
+          "netProceeds": 777250,
+          "isLongTerm": true,
+          "baseRatePercent": 12.5
+        }
+      },
+      {
+        "name": "equity STCG 8m @ 20% + cess",
+        "input": {
+          "purchaseValue": 500000,
+          "saleValue": 700000,
+          "holdingMonths": 8,
+          "isEquity": true
+        },
+        "expected": {
+          "capitalGain": 200000,
+          "taxableGain": 200000,
+          "totalTax": 41600,
+          "netProceeds": 658400,
+          "isLongTerm": false,
+          "baseRatePercent": 20
+        }
+      },
+      {
+        "name": "non-equity STCG 12m @ 30% + cess",
+        "input": {
+          "purchaseValue": 400000,
+          "saleValue": 550000,
+          "holdingMonths": 12,
+          "isEquity": false
+        },
+        "expected": {
+          "capitalGain": 150000,
+          "taxableGain": 150000,
+          "totalTax": 46800,
+          "netProceeds": 503200,
+          "isLongTerm": false,
+          "baseRatePercent": 30
+        }
+      }
+    ],
+    "freelance-tax": [
+      {
+        "name": "24L receipts within 44ADA limit",
+        "input": {
+          "annualGrossReceipts": 2400000,
+          "billableHoursPerWeek": 30,
+          "workingWeeksPerYear": 48
+        },
+        "expected": {
+          "grossReceipts": 2400000,
+          "presumptiveTaxableIncome": 1200000,
+          "estimatedTax": 0,
+          "effectiveTaxRatePct": 0,
+          "annualTakeHome": 2400000,
+          "monthlyTakeHome": 200000,
+          "postTaxHourlyRate": 1666.67,
+          "taxSavedVsRegular": 312000,
+          "exceeds44AdaLimit": false
+        }
+      },
+      {
+        "name": "80L receipts flags exceeding 44ADA limit",
+        "input": {
+          "annualGrossReceipts": 8000000,
+          "billableHoursPerWeek": 35,
+          "workingWeeksPerYear": 48
+        },
+        "expected": {
+          "grossReceipts": 8000000,
+          "presumptiveTaxableIncome": 4000000,
+          "estimatedTax": 811200,
+          "effectiveTaxRatePct": 10.14,
+          "annualTakeHome": 7188800,
+          "monthlyTakeHome": 599066.67,
+          "postTaxHourlyRate": 4279.05,
+          "taxSavedVsRegular": 1248000,
+          "exceeds44AdaLimit": true
+        }
+      }
+    ],
+    "nps": [
+      {
+        "name": "10k/mo @ 10% from age 30 to 60",
+        "input": {
+          "monthlyContribution": 10000,
+          "expectedReturnRate": 10,
+          "currentAge": 30,
+          "retirementAge": 60
+        },
+        "expected": {
+          "investedAmount": 3600000,
+          "estimatedReturns": 19193253.24,
+          "totalValue": 22793253.24
+        }
+      },
+      {
+        "name": "retirement age <= current age guards to zero",
+        "input": {
+          "monthlyContribution": 10000,
+          "expectedReturnRate": 10,
+          "currentAge": 60,
+          "retirementAge": 60
+        },
+        "expected": {
+          "investedAmount": 0,
+          "estimatedReturns": 0,
+          "totalValue": 0
+        }
+      }
+    ],
+    "retirement": [
+      {
+        "name": "age 30 to 60 with 50k/mo expenses @ 6% inflation / 12% return",
+        "input": {
+          "currentAge": 30,
+          "retirementAge": 60,
+          "monthlyExpenses": 50000,
+          "inflationRate": 6,
+          "expectedReturn": 12
+        },
+        "expected": {
+          "monthlySipRequired": 24406.37,
+          "corpusNeeded": 86152367.59,
+          "futureAnnualExpenses": 3446094.7
+        }
+      },
+      {
+        "name": "zero expected return divides corpus linearly",
+        "input": {
+          "currentAge": 40,
+          "retirementAge": 60,
+          "monthlyExpenses": 40000,
+          "inflationRate": 5,
+          "expectedReturn": 0
+        },
+        "expected": {
+          "monthlySipRequired": 132664.89,
+          "corpusNeeded": 31839572.46,
+          "futureAnnualExpenses": 1273582.9
+        }
+      }
+    ],
+    "gratuity": [
+      {
+        "name": "1L salary for 15y within tax-exempt limit",
+        "input": {
+          "lastSalary": 100000,
+          "yearsOfService": 15
+        },
+        "expected": {
+          "totalGratuity": 865384.62,
+          "taxExempt": 865384.62,
+          "taxable": 0
+        }
+      },
+      {
+        "name": "2L salary for 25y exceeds 20L tax-exempt cap",
+        "input": {
+          "lastSalary": 200000,
+          "yearsOfService": 25
+        },
+        "expected": {
+          "totalGratuity": 2884615.38,
+          "taxExempt": 2000000,
+          "taxable": 884615.38
+        }
+      }
+    ],
+    "apy": [
+      {
+        "name": "age 25 targeting 5000 monthly pension",
+        "input": {
+          "currentAge": 25,
+          "pensionAmount": 5000
+        },
+        "expected": {
+          "monthlyContribution": 376,
+          "totalContribution": 157920,
+          "snappedPension": 5000
+        }
+      },
+      {
+        "name": "age 65 above entry limit guards to zero",
+        "input": {
+          "currentAge": 65,
+          "pensionAmount": 5000
+        },
+        "expected": {
+          "monthlyContribution": 0,
+          "totalContribution": 0,
+          "snappedPension": 0
+        }
+      }
+    ],
+    "fire": [
+      {
+        "name": "age 30 60k/mo expense 20L corpus 50k SIP @ 12% / 6%",
+        "input": {
+          "currentAge": 30,
+          "monthlyExpenses": 60000,
+          "currentCorpus": 2000000,
+          "monthlySip": 50000,
+          "expectedReturnPct": 12,
+          "inflationPct": 6,
+          "safeWithdrawalRatePct": 4,
+          "targetRetirementAge": 60
+        },
+        "expected": {
+          "fireNumber": 18000000,
+          "yearsToFire": 15,
+          "fireAge": 45,
+          "coastFireNumber": 3450704.6,
+          "isCoastFireReached": false,
+          "coastFireGap": 1450704.6,
+          "projectedCorpusAtFire": 18125152.23
+        }
+      },
+      {
+        "name": "corpus already exceeds FIRE number gives zero years",
+        "input": {
+          "currentAge": 35,
+          "monthlyExpenses": 50000,
+          "currentCorpus": 20000000,
+          "monthlySip": 20000,
+          "expectedReturnPct": 10,
+          "inflationPct": 6,
+          "safeWithdrawalRatePct": 4,
+          "targetRetirementAge": 60
+        },
+        "expected": {
+          "fireNumber": 15000000,
+          "yearsToFire": 0,
+          "fireAge": 35,
+          "coastFireNumber": 5941837.38,
+          "isCoastFireReached": true,
+          "coastFireGap": 0,
+          "projectedCorpusAtFire": 20000000
+        }
+      }
+    ],
+    "brokerage": [
+      {
+        "name": "1L equity delivery @ 0.03%",
+        "input": {
+          "tradeValue": 100000,
+          "brokerageRate": 0.03,
+          "isIntraday": false
+        },
+        "expected": {
+          "tradeValue": 100000,
+          "brokerage": 30,
+          "stt": 100,
+          "totalCharges": 130,
+          "netValue": 99870
+        }
+      },
+      {
+        "name": "1L equity intraday @ 0.03%",
+        "input": {
+          "tradeValue": 100000,
+          "brokerageRate": 0.03,
+          "isIntraday": true
+        },
+        "expected": {
+          "tradeValue": 100000,
+          "brokerage": 30,
+          "stt": 25,
+          "totalCharges": 55,
+          "netValue": 99945
+        }
+      }
+    ],
+    "stock-average": [
+      {
+        "name": "10 @ 100 plus 10 @ 200",
+        "input": {
+          "firstQuantity": 10,
+          "firstPrice": 100,
+          "secondQuantity": 10,
+          "secondPrice": 200
+        },
+        "expected": {
+          "totalQuantity": 20,
+          "averagePrice": 150,
+          "totalInvestment": 3000
+        }
+      },
+      {
+        "name": "zero total quantity guards to zero",
+        "input": {
+          "firstQuantity": 0,
+          "firstPrice": 100,
+          "secondQuantity": 0,
+          "secondPrice": 200
+        },
+        "expected": {
+          "totalQuantity": 0,
+          "averagePrice": 0,
+          "totalInvestment": 0
+        }
       }
     ],
     "cagr": [
       {
         "name": "doubles in 5 years",
-        "input": { "initialValue": 100000, "finalValue": 200000, "years": 5 },
-        "expected": { "cagrPct": 14.87, "totalReturnPct": 100, "absoluteProfit": 100000 }
+        "input": {
+          "initialValue": 100000,
+          "finalValue": 200000,
+          "years": 5
+        },
+        "expected": {
+          "cagrPct": 14.87,
+          "totalReturnPct": 100,
+          "absoluteProfit": 100000
+        }
       },
       {
         "name": "zero initial value guards to zero",
-        "input": { "initialValue": 0, "finalValue": 200000, "years": 5 },
-        "expected": { "cagrPct": 0, "totalReturnPct": 0, "absoluteProfit": 0 }
+        "input": {
+          "initialValue": 0,
+          "finalValue": 200000,
+          "years": 5
+        },
+        "expected": {
+          "cagrPct": 0,
+          "totalReturnPct": 0,
+          "absoluteProfit": 0
+        }
+      }
+    ],
+    "xirr": [
+      {
+        "name": "3 cashflows totaling 50k returning 65k",
+        "input": {
+          "investments": [
+            10000,
+            20000,
+            20000
+          ],
+          "returns": 65000
+        },
+        "expected": {
+          "totalInvested": 50000,
+          "profit": 15000,
+          "returnPct": 30
+        }
+      },
+      {
+        "name": "zero total invested guards to zero",
+        "input": {
+          "investments": [
+            0,
+            0
+          ],
+          "returns": 5000
+        },
+        "expected": {
+          "totalInvested": 0,
+          "profit": 0,
+          "returnPct": 0
+        }
+      }
+    ],
+    "margin": [
+      {
+        "name": "100 shares @ 500 with 5x leverage",
+        "input": {
+          "quantity": 100,
+          "price": 500,
+          "leverage": 5
+        },
+        "expected": {
+          "marginRequired": 10000,
+          "totalExposure": 50000,
+          "leverage": 5
+        }
+      },
+      {
+        "name": "zero quantity guards to zero",
+        "input": {
+          "quantity": 0,
+          "price": 500,
+          "leverage": 5
+        },
+        "expected": {
+          "marginRequired": 0,
+          "totalExposure": 0,
+          "leverage": 0
+        }
       }
     ],
     "simple-interest": [
       {
         "name": "standard 1L @ 6% for 5y",
-        "input": { "principal": 100000, "rate": 6, "timeYears": 5 },
-        "expected": { "principal": 100000, "interest": 30000, "totalAmount": 130000 }
+        "input": {
+          "principal": 100000,
+          "rate": 6,
+          "timeYears": 5
+        },
+        "expected": {
+          "principal": 100000,
+          "interest": 30000,
+          "totalAmount": 130000
+        }
       },
       {
         "name": "negative principal guards to zero",
-        "input": { "principal": -1000, "rate": 6, "timeYears": 5 },
-        "expected": { "principal": 0, "interest": 0, "totalAmount": 0 }
+        "input": {
+          "principal": -1000,
+          "rate": 6,
+          "timeYears": 5
+        },
+        "expected": {
+          "principal": 0,
+          "interest": 0,
+          "totalAmount": 0
+        }
       }
     ],
     "compound-interest": [
       {
         "name": "standard 1L @ 10% annual for 5y",
-        "input": { "principal": 100000, "rate": 10, "timeYears": 5, "compoundingFrequency": 1 },
-        "expected": { "principal": 100000, "interest": 61051, "totalAmount": 161051 }
+        "input": {
+          "principal": 100000,
+          "rate": 10,
+          "timeYears": 5,
+          "compoundingFrequency": 1
+        },
+        "expected": {
+          "principal": 100000,
+          "interest": 61051,
+          "totalAmount": 161051
+        }
       },
       {
         "name": "quarterly compounding 1L @ 8% for 2y",
-        "input": { "principal": 100000, "rate": 8, "timeYears": 2, "compoundingFrequency": 4 },
-        "expected": { "principal": 100000, "interest": 17165.94, "totalAmount": 117165.94 }
+        "input": {
+          "principal": 100000,
+          "rate": 8,
+          "timeYears": 2,
+          "compoundingFrequency": 4
+        },
+        "expected": {
+          "principal": 100000,
+          "interest": 17165.94,
+          "totalAmount": 117165.94
+        }
+      }
+    ],
+    "salary": [
+      {
+        "name": "18L CTC with 10% variable bonus",
+        "input": {
+          "annualCtc": 1800000,
+          "variableBonusPct": 10,
+          "basicPctOfFixed": 40,
+          "pfMonthlyCap": 1800,
+          "monthlyProfTax": 200
+        },
+        "expected": {
+          "annualCtc": 1800000,
+          "monthlyGross": 133200,
+          "monthlyPf": 1800,
+          "monthlyProfTax": 200,
+          "monthlyIncomeTax": 9404.2,
+          "monthlyInHand": 121795.8,
+          "annualInHand": 1461549.6
+        }
+      },
+      {
+        "name": "10L CTC with zero variable bonus and zero tax under FY26",
+        "input": {
+          "annualCtc": 1000000,
+          "variableBonusPct": 0,
+          "basicPctOfFixed": 40,
+          "pfMonthlyCap": 1800,
+          "monthlyProfTax": 200
+        },
+        "expected": {
+          "annualCtc": 1000000,
+          "monthlyGross": 81533.33,
+          "monthlyPf": 1800,
+          "monthlyProfTax": 200,
+          "monthlyIncomeTax": 0,
+          "monthlyInHand": 79533.33,
+          "annualInHand": 954400
+        }
+      }
+    ],
+    "inflation": [
+      {
+        "name": "1L @ 6% inflation over 10y",
+        "input": {
+          "currentPrice": 100000,
+          "inflationRate": 6,
+          "years": 10
+        },
+        "expected": {
+          "currentPrice": 100000,
+          "costIncrease": 79084.77,
+          "futurePrice": 179084.77
+        }
+      },
+      {
+        "name": "zero inflation keeps price unchanged",
+        "input": {
+          "currentPrice": 50000,
+          "inflationRate": 0,
+          "years": 5
+        },
+        "expected": {
+          "currentPrice": 50000,
+          "costIncrease": 0,
+          "futurePrice": 50000
+        }
+      }
+    ],
+    "post-office-mis": [
+      {
+        "name": "9L deposit @ 7.4%",
+        "input": {
+          "investment": 900000,
+          "interestRate": 7.4
+        },
+        "expected": {
+          "investment": 900000,
+          "monthlyIncome": 5550,
+          "totalIncome5Years": 333000
+        }
+      },
+      {
+        "name": "zero investment guards to zero",
+        "input": {
+          "investment": 0,
+          "interestRate": 7.4
+        },
+        "expected": {
+          "investment": 0,
+          "monthlyIncome": 0,
+          "totalIncome5Years": 0
+        }
+      }
+    ],
+    "scss": [
+      {
+        "name": "30L deposit @ 8.2% over 5y",
+        "input": {
+          "investment": 3000000,
+          "interestRate": 8.2
+        },
+        "expected": {
+          "investment": 3000000,
+          "quarterlyInterest": 61500,
+          "totalInterest5Years": 1230000,
+          "maturityValue": 4230000
+        }
+      },
+      {
+        "name": "15L deposit @ 8.2% over 5y",
+        "input": {
+          "investment": 1500000,
+          "interestRate": 8.2
+        },
+        "expected": {
+          "investment": 1500000,
+          "quarterlyInterest": 30750,
+          "totalInterest5Years": 615000,
+          "maturityValue": 2115000
+        }
       }
     ]
   }

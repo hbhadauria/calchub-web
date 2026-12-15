@@ -4,6 +4,16 @@ All notable changes to CalcHub Web will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+- **Page Metadata & Static Content**: Added descriptive static page content and route metadata across calculator and info pages
+- **Calculator Test Coverage**: Expanded shared cross-platform test coverage across all 42 calculators
+- **Quick Search, Shorthand Inputs & Shareable Links**: Added keyboard command search with smart presets, Indian number shorthand entry, and shareable scenario links
+- **Outcome Summaries, Next Steps & Share Cards**: Added plain-language result summaries, connected next-step links, and offline PNG summary card downloads
+- **Tools Lab & Local Scenario Vault**: Added interactive comparison, unit and rule utilities, formula directory, and local saved scenarios
+
+### Changed
+- **Ledger Theme Polish**: Refined Ledger Paper light and dark palette tokens for higher contrast and visual consistency
+
 ## [1.1.1] - 2026-12-03
 
 ### Fixed

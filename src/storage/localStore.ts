@@ -29,10 +29,60 @@ export interface LearnProgress {
   homeStripDismissed?: boolean;
 }
 
+export interface SavedScenario {
+  id: string;
+  slug: string;
+  title: string;
+  summary: string;
+  resultFormatted: string;
+  inputs: Record<string, number>;
+  savedAt: number;
+}
+
 const THEME_SETTINGS_KEY = 'calchub.web.themeSettings';
 const FAVORITES_KEY = 'calchub.web.favorites';
 const ANALYTICS_CONSENT_KEY = 'calchub.web.analyticsConsent';
 export const LEARN_PROGRESS_KEY = 'calchub.web.learnProgress';
+export const VAULT_SCENARIOS_KEY = 'calchub.web.savedScenarios';
+
+export const DEFAULT_VAULT_SCENARIOS: SavedScenario[] = [
+  {
+    id: 'preset_sip',
+    slug: 'sip',
+    title: 'Wealth SIP Plan',
+    summary: '₹10,000/mo · 15 yrs @ 12%',
+    resultFormatted: '₹50.46 L',
+    inputs: { monthly: 10000, rate: 12, years: 15 },
+    savedAt: 1
+  },
+  {
+    id: 'preset_home_loan',
+    slug: 'home-loan-emi',
+    title: 'Dream Home EMI',
+    summary: '₹50 L @ 8.5% · 20 yrs',
+    resultFormatted: '₹43,391/mo',
+    inputs: { principal: 5000000, rate: 8.5, years: 20 },
+    savedAt: 2
+  },
+  {
+    id: 'preset_fire',
+    slug: 'retirement',
+    title: 'FIRE Target @ 55',
+    summary: '₹60,000/mo expense · 25x corpus',
+    resultFormatted: '₹7.73 Cr',
+    inputs: { age: 28, retireAge: 55, expense: 60000, inflation: 6, rate: 12 },
+    savedAt: 3
+  },
+  {
+    id: 'preset_tax',
+    slug: 'income-tax',
+    title: 'FY26 Tax Check',
+    summary: '₹18 L CTC · New vs Old',
+    resultFormatted: '₹1.51 L',
+    inputs: { income: 1800000, deductions: 250000 },
+    savedAt: 4
+  }
+];
 
 export const DEFAULT_THEME_SETTINGS: ThemeSettings = {
   skin: 'aurora',
@@ -251,4 +301,95 @@ export function clearLearnProgress(): void {
   } catch {
     // Ignore storage access errors.
   }
+}
+
+function sanitizeScenarioInputs(value: unknown): Record<string, number> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+  const out: Record<string, number> = {};
+  for (const [key, raw] of Object.entries(value as Record<string, unknown>)) {
+    if (typeof raw === 'number' && Number.isFinite(raw)) {
+      out[key] = raw;
+    }
+  }
+  return out;
+}
+
+export function cloneDefaultVaultScenarios(): SavedScenario[] {
+  return DEFAULT_VAULT_SCENARIOS.map((item) => ({
+    ...item,
+    inputs: { ...item.inputs }
+  }));
+}
+
+function persistSavedScenarios(list: SavedScenario[]): void {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return;
+    window.localStorage.setItem(VAULT_SCENARIOS_KEY, JSON.stringify(list));
+  } catch {
+    // Ignore storage access errors.
+  }
+}
+
+/**
+ * Loads locally saved calculator scenarios from browser localStorage only.
+ */
+export function loadSavedScenarios(): SavedScenario[] {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) {
+      return cloneDefaultVaultScenarios();
+    }
+    const raw = window.localStorage.getItem(VAULT_SCENARIOS_KEY);
+    if (!raw) return cloneDefaultVaultScenarios();
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return cloneDefaultVaultScenarios();
+    const list: SavedScenario[] = [];
+    for (const entry of parsed) {
+      if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue;
+      const obj = entry as Partial<SavedScenario>;
+      if (
+        typeof obj.id === 'string' &&
+        typeof obj.slug === 'string' &&
+        typeof obj.title === 'string' &&
+        typeof obj.summary === 'string' &&
+        typeof obj.resultFormatted === 'string'
+      ) {
+        list.push({
+          id: obj.id,
+          slug: obj.slug,
+          title: obj.title,
+          summary: obj.summary,
+          resultFormatted: obj.resultFormatted,
+          inputs: sanitizeScenarioInputs(obj.inputs),
+          savedAt: typeof obj.savedAt === 'number' && Number.isFinite(obj.savedAt) ? obj.savedAt : 0
+        });
+      }
+    }
+    return list;
+  } catch {
+    return cloneDefaultVaultScenarios();
+  }
+}
+
+export function saveScenario(scenario: SavedScenario): SavedScenario[] {
+  const sanitized: SavedScenario = {
+    ...scenario,
+    inputs: sanitizeScenarioInputs(scenario.inputs),
+    savedAt: Number.isFinite(scenario.savedAt) ? scenario.savedAt : Date.now()
+  };
+  const current = loadSavedScenarios();
+  const updated = [sanitized, ...current.filter((item) => item.id !== sanitized.id)].slice(0, 20);
+  persistSavedScenarios(updated);
+  return updated;
+}
+
+export function removeSavedScenario(id: string): SavedScenario[] {
+  const updated = loadSavedScenarios().filter((item) => item.id !== id);
+  persistSavedScenarios(updated);
+  return updated;
+}
+
+export function resetDefaultScenarios(): SavedScenario[] {
+  const defaults = cloneDefaultVaultScenarios();
+  persistSavedScenarios(defaults);
+  return defaults;
 }

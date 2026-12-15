@@ -213,4 +213,16 @@ describe('Copy, Navigation & Theme hygiene rules', () => {
     expect(chartsTs).toContain('var(--spark-investment, #34D399)');
     expect(chartsTs).toContain('var(--spark-secondary, #6366F1)');
   });
+
+  it('defines refined Ledger Paper tokens matching Android across light and dark modes', async () => {
+    const fsSpec = 'node:fs';
+    const fs = (await import(/* @vite-ignore */ fsSpec)) as {
+      readFileSync: (path: URL, encoding: string) => string;
+    };
+    const tokensCss = fs.readFileSync(new URL('../src/styles/tokens.css', import.meta.url), 'utf8');
+    expect(tokensCss).toContain('--bg-app: #F6F2E9;');
+    expect(tokensCss).toContain('--accent-primary: #0F5C44;');
+    expect(tokensCss).toContain('--loss-ink: #B54826;');
+    expect(tokensCss).toContain('--bg-app: #131210;');
+  });
 });

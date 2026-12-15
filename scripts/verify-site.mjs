@@ -15,6 +15,7 @@ const REQUIRED_ARTIFACTS = [
   'index.html',
   '404.html',
   'learn/index.html',
+  'tools/index.html',
   'about/index.html',
   'privacy/index.html',
   'android/index.html',
@@ -196,6 +197,100 @@ for (const htmlFile of htmlFiles) {
   }
 }
 
+// 2b. Semantic pre-rendered HTML, canonical, OG/Twitter meta & JSON-LD checks (all routes except 404.html)
+const seenTitles = new Map();
+const seenDescriptions = new Map();
+let seoRoutesChecked = 0;
+
+function extractMetaContent(html, attrName, attrValue) {
+  const re1 = new RegExp(
+    `<meta\\b[^>]*\\b${attrName}\\s*=\\s*["']${attrValue}["'][^>]*\\bcontent\\s*=\\s*["']([^"']*)["'][^>]*>`,
+    'i'
+  );
+  const m1 = html.match(re1);
+  if (m1) return m1[1].trim();
+  const re2 = new RegExp(
+    `<meta\\b[^>]*\\bcontent\\s*=\\s*["']([^"']*)["'][^>]*\\b${attrName}\\s*=\\s*["']${attrValue}["'][^>]*>`,
+    'i'
+  );
+  return html.match(re2)?.[1]?.trim() ?? '';
+}
+
+for (const htmlFile of htmlFiles) {
+  const relToDist = path.relative(distDir, htmlFile).split(path.sep).join('/');
+  if (relToDist === '404.html') continue;
+
+  seoRoutesChecked += 1;
+  const relHtml = path.relative(rootDir, htmlFile);
+  const content = fs.readFileSync(htmlFile, 'utf8');
+
+  const appMatch = content.match(/<div\b[^>]*\bid\s*=\s*["']app["'][^>]*>([\s\S]*?)<\/div>\s*(?:<script|<\/body>)/i);
+  const appInner = appMatch?.[1] ?? '';
+  if (!/<h1\b[^>]*>[\s\S]*?<\/h1>/i.test(appInner)) {
+    errors.push(`${relHtml}: pre-rendered #app is missing an <h1> heading`);
+  }
+  const visibleText = appInner
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (visibleText.length < 150) {
+    errors.push(`${relHtml}: pre-rendered #app text too short (${visibleText.length} chars < 150)`);
+  }
+
+  const title = content.match(/<title>([\s\S]*?)<\/title>/i)?.[1]?.trim() ?? '';
+  if (!title) {
+    errors.push(`${relHtml}: missing <title>`);
+  } else if (seenTitles.has(title)) {
+    errors.push(`${relHtml}: duplicate <title> "${title}" (already used in ${seenTitles.get(title)})`);
+  } else {
+    seenTitles.set(title, relHtml);
+  }
+
+  const description = extractMetaContent(content, 'name', 'description');
+  if (!description) {
+    errors.push(`${relHtml}: missing meta description`);
+  } else if (seenDescriptions.has(description)) {
+    errors.push(`${relHtml}: duplicate meta description (already used in ${seenDescriptions.get(description)})`);
+  } else {
+    seenDescriptions.set(description, relHtml);
+  }
+
+  for (const [attr, val] of [
+    ['property', 'og:title'],
+    ['property', 'og:description'],
+    ['property', 'og:url'],
+    ['name', 'twitter:title'],
+    ['name', 'twitter:description']
+  ]) {
+    if (!extractMetaContent(content, attr, val)) {
+      errors.push(`${relHtml}: missing ${val} meta tag`);
+    }
+  }
+
+  const canonical =
+    content.match(/<link\b[^>]*\brel\s*=\s*["']canonical["'][^>]*\bhref\s*=\s*["']([^"']+)["'][^>]*>/i)?.[1]?.trim() ??
+    '';
+  if (!canonical.startsWith('https://hbhadauria.github.io/calchub-web/')) {
+    errors.push(`${relHtml}: invalid or missing canonical URL (${canonical || 'none'})`);
+  }
+  if (relToDist === 'privacy/index.html' && canonical !== 'https://hbhadauria.github.io/calchub-web/about/') {
+    errors.push(`${relHtml}: privacy canonical should point to /about/ (${canonical})`);
+  }
+
+  const jsonLdMatch = content.match(
+    /<script\b[^>]*\btype\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/i
+  );
+  if (!jsonLdMatch) {
+    errors.push(`${relHtml}: missing JSON-LD structured data`);
+  } else {
+    try {
+      JSON.parse(jsonLdMatch[1]);
+    } catch (err) {
+      errors.push(`${relHtml}: invalid JSON-LD (${err instanceof Error ? err.message : String(err)})`);
+    }
+  }
+}
+
 // 3. Built dist/ text scan for machine-local personal paths
 for (const filePath of distFiles) {
   const ext = path.extname(filePath).toLowerCase();
@@ -243,5 +338,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `verify: ok (${REQUIRED_ARTIFACTS.length} required artifacts, ${htmlFiles.length} HTML files, ${internalLinksChecked} internal links, ${externalBlankLinksChecked} target=_blank links, ${repoFiles.length} repo files)`
+  `verify: ok (${REQUIRED_ARTIFACTS.length} required artifacts, ${htmlFiles.length} HTML files, ${seoRoutesChecked} SEO routes, ${internalLinksChecked} internal links, ${externalBlankLinksChecked} target=_blank links, ${repoFiles.length} repo files)`
 );

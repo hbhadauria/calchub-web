@@ -20,9 +20,27 @@ import {
   trackPwaInstalled,
   trackThemeChange
 } from './analytics/ga4';
-import { calculateSip } from './logic/calculators';
+import {
+  calculateSip
+} from './logic/calculators';
+import {
+  buildShareableScenarioUrl,
+  decodeScenarioParams,
+  encodeScenarioParams,
+  parseCommandIntent,
+  parseIndianShorthand,
+  type CommandIntentResult
+} from './logic/workbenchUtils';
 import { renderAboutPage } from './pages/aboutPage';
 import { renderAndroidPage } from './pages/androidPage';
+import {
+  renderCompareResultsHtml,
+  renderFormulasGridHtml,
+  renderToolsPage,
+  renderUtilitiesResultsHtml,
+  type FormulaCategoryFilter,
+  type ToolsTab
+} from './pages/toolsPage';
 import {
   canInstallPwa,
   detectClientPlatform,
@@ -43,13 +61,19 @@ import {
   loadAnalyticsConsent,
   loadFavorites,
   loadLearnProgress,
+  loadSavedScenarios,
   loadThemeSettings,
+  removeSavedScenario,
+  resetDefaultScenarios,
   saveFavorites,
   saveLearnProgress,
+  saveScenario,
   saveThemeSettings,
+  VAULT_SCENARIOS_KEY,
   type CalcHubSkin,
   type GradientMode,
   type LearnProgress,
+  type SavedScenario,
   type ThemePolarity,
   type ThemeSettings
 } from './storage/localStore';
@@ -71,6 +95,8 @@ import {
   type MissionFilter
 } from './pages/learnPage';
 import { downloadMoneyIqCard } from './ui/moneyIqCard';
+import { buildVerdictHeadline, getChainedNextSteps } from './logic/verdictAndChaining';
+import { downloadVerdictCard } from './ui/verdictShareCard';
 import {
   animateMetric,
   attachCardTilt,
@@ -158,6 +184,10 @@ let themeSettings: ThemeSettings = loadThemeSettings();
 let isThemeModalOpen = false;
 let isInstallModalOpen = false;
 let isMobileSearchOpen = false;
+let isCommandPaletteOpen = false;
+let commandQuery = '';
+let commandActiveIndex = 0;
+let lastHydratedUrlKey = '';
 let lightboxImage: { src: string; title: string } | null = null;
 const favorites = loadFavorites();
 const SORT_LABELS: Record<'popular' | 'alpha' | 'category', string> = {
@@ -182,6 +212,17 @@ let learnMissionFilter: MissionFilter = 'all';
 let learnMissionCategory: 'all' | LearnCategory = 'all';
 let activeMissionId: string | null = null;
 let confirmResetLearn = false;
+let savedScenarios: SavedScenario[] = loadSavedScenarios();
+let toolsTab: ToolsTab = 'utilities';
+let toolsAmount = 2_500_000;
+let toolsReturn = 12;
+let toolsInflation = 6;
+let compareSurplus = 15_000;
+let compareYears = 15;
+let compareSipRate = 12;
+let compareLoanRate = 8.5;
+let formulaQuery = '';
+let formulaCategory: FormulaCategoryFilter = 'all';
 const calcNamesBySlug: Record<string, string> = Object.fromEntries(
   calculators.map((c) => [c.slug, c.name])
 );
@@ -221,6 +262,7 @@ function getChartColors(): { primaryColor: string; secondaryColor: string } {
 type RouteState =
   | { kind: 'home' }
   | { kind: 'learn' }
+  | { kind: 'tools' }
   | { kind: 'about' }
   | { kind: 'android' }
   | { kind: 'calc'; calc: CalculatorMeta };
@@ -231,6 +273,7 @@ function resolveRoute(): RouteState {
   const clean = trimmed.replace(/\/+$/, '');
   if (!clean || clean === 'index.html') return { kind: 'home' };
   if (clean === 'learn') return { kind: 'learn' };
+  if (clean === 'tools') return { kind: 'tools' };
   if (clean === 'about' || clean === 'privacy') return { kind: 'about' };
   if (clean === 'android') return { kind: 'android' };
   const calc = calculators.find((c) => c.slug === clean);
@@ -240,16 +283,32 @@ function resolveRoute(): RouteState {
 function navigateTo(
   route: string | null,
   focusSearch = false,
-  options: { keepMission?: boolean } = {}
+  options: { keepMission?: boolean; prefill?: Record<string, number> } = {}
 ): void {
-  const target = route ? `${BASE_URL}${route}` : BASE_URL;
+  let target = route ? `${BASE_URL}${route}` : BASE_URL;
   isInstallModalOpen = false;
   isThemeModalOpen = false;
   isMobileSearchOpen = false;
+  isCommandPaletteOpen = false;
   lightboxImage = null;
   confirmResetLearn = false;
   if (!options.keepMission) {
     activeMissionId = null;
+  }
+  if (route && options.prefill && CALCULATOR_SPECS[route]) {
+    const spec = CALCULATOR_SPECS[route];
+    const merged = {
+      ...Object.fromEntries(spec.fields.map((f) => [f.key, f.defaultValue])),
+      ...options.prefill
+    };
+    activeValues[route] = merged;
+    const qs = encodeScenarioParams(spec, merged);
+    if (qs) {
+      target = `${target}?${qs}`;
+      lastHydratedUrlKey = `${route}|?${qs}`;
+    }
+  } else {
+    lastHydratedUrlKey = '';
   }
   window.history.pushState({}, '', target);
   render();
@@ -267,6 +326,15 @@ function navigateTo(
 function getCalcValues(slug: string, spec: CalculatorSpec): Record<string, number> {
   if (!activeValues[slug]) {
     activeValues[slug] = Object.fromEntries(spec.fields.map((f) => [f.key, f.defaultValue]));
+  }
+  const search = window.location.search;
+  const urlKey = `${slug}|${search}`;
+  if (search && lastHydratedUrlKey !== urlKey) {
+    const decoded = decodeScenarioParams(spec, search);
+    if (Object.keys(decoded).length > 0) {
+      activeValues[slug] = { ...activeValues[slug], ...decoded };
+    }
+    lastHydratedUrlKey = urlKey;
   }
   return activeValues[slug];
 }
@@ -296,6 +364,7 @@ function renderHeader(route: RouteState): string {
           <nav class="nav-links" aria-label="Primary">
             <a href="${BASE_URL}" class="nav-link ${route.kind === 'home' ? 'active' : ''}" data-nav="home">Calculators</a>
             <a href="${BASE_URL}learn" class="nav-link ${route.kind === 'learn' ? 'active' : ''}" data-nav="learn">Learn</a>
+            <a href="${BASE_URL}tools" class="nav-link ${route.kind === 'tools' ? 'active' : ''}" data-nav="tools">Tools</a>
             <a href="${BASE_URL}about" class="nav-link ${route.kind === 'about' ? 'active' : ''}" data-nav="about">About</a>
           </nav>
         </div>
@@ -314,7 +383,13 @@ function renderHeader(route: RouteState): string {
               aria-label="Search calculators"
               autocomplete="off"
             />
-            <kbd class="topbar-search-kbd" aria-hidden="true">⌘K</kbd>
+            <button
+              type="button"
+              id="open-cmd-palette"
+              class="topbar-search-kbd"
+              title="Command Palette (⌘K or /)"
+              aria-label="Open Command Palette"
+            >⌘K</button>
             <div class="topbar-search-dropdown" id="topbar-search-dropdown" hidden></div>
           </div>
           <button
@@ -339,6 +414,78 @@ function renderHeader(route: RouteState): string {
         </div>
       </div>
     </header>
+  `;
+}
+
+function getCommandResults(): CommandIntentResult[] {
+  return parseCommandIntent(commandQuery, calculators, CALCULATOR_SPECS);
+}
+
+function renderCommandPaletteResults(results: CommandIntentResult[]): string {
+  if (results.length === 0) {
+    return `<div class="cmd-empty">No matching calculators for "${escapeHtml(commandQuery)}". Try "sip 25k 12% 15y" or "44ada".</div>`;
+  }
+  const safeActive = Math.min(Math.max(0, commandActiveIndex), results.length - 1);
+  return results
+    .map(
+      (item, idx) => `
+        <button
+          type="button"
+          class="cmd-item ${idx === safeActive ? 'active' : ''}"
+          data-cmd-index="${idx}"
+          data-cmd-slug="${item.calc.slug}"
+        >
+          ${renderCalculatorOrb(item.calc.slug, item.calc.category, 32)}
+          <div class="cmd-item-copy">
+            <div class="cmd-item-title">
+              <strong>${escapeHtml(item.calc.name)}</strong>
+              <span class="cat-badge cat-${item.calc.category}">${item.calc.category}</span>
+            </div>
+            <span class="cmd-item-sub">${escapeHtml(item.calc.subtitle)}</span>
+          </div>
+          ${
+            item.previewSummary
+              ? `<span class="cmd-prefill-pill tnum">${escapeHtml(item.previewSummary)}</span>`
+              : `<span class="card-arrow" aria-hidden="true">↗</span>`
+          }
+        </button>
+      `
+    )
+    .join('');
+}
+
+function renderCommandPaletteModal(): string {
+  if (!isCommandPaletteOpen) return '';
+  const results = getCommandResults();
+  return `
+    <div class="cmd-modal-backdrop" id="cmd-palette-backdrop" role="dialog" aria-modal="true" aria-label="Calculator Command Palette">
+      <div class="cmd-modal">
+        <div class="cmd-input-row">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="M20 20l-3.5-3.5"/>
+          </svg>
+          <input
+            id="cmd-palette-input"
+            class="cmd-input"
+            type="text"
+            placeholder="Jump or prefill (e.g. sip 25k 12% 15y · 50L 8.5% 20y · 44ada)..."
+            value="${escapeHtml(commandQuery)}"
+            autocomplete="off"
+            aria-label="Command palette search"
+          />
+          <button type="button" class="btn btn-ghost" id="close-cmd-palette" aria-label="Close command palette">Esc</button>
+        </div>
+        <div class="cmd-list" id="cmd-palette-results" role="listbox">
+          ${renderCommandPaletteResults(results)}
+        </div>
+        <div class="cmd-foot-hints">
+          <span><kbd>↑↓</kbd> navigate</span>
+          <span><kbd>Enter</kbd> open &amp; prefill</span>
+          <span>Supports <code>k</code>, <code>L</code>, <code>Cr</code>, <code>%</code>, <code>y</code></span>
+        </div>
+      </div>
+    </div>
   `;
 }
 
@@ -547,6 +694,7 @@ function renderFooter(): string {
         </div>
         <div class="footer-links">
           <a href="${BASE_URL}learn" data-nav="learn">Learn Lab</a>
+          <a href="${BASE_URL}tools" data-nav="tools">Tools Lab</a>
           <a href="${BASE_URL}about" data-nav="about">About &amp; Privacy</a>
           <a href="${BASE_URL}android" data-nav="android">Android App</a>
           <a href="${PORTFOLIO_URL}" target="_blank" rel="noopener noreferrer">
@@ -1139,13 +1287,21 @@ function renderResultPanelHtml(
   const colors = getChartColors();
   const prevNumeric = lastPrimaryNumeric[calc.slug] ?? out.primaryNumeric;
   lastPrimaryNumeric[calc.slug] = out.primaryNumeric;
+  const verdictHeadline = buildVerdictHeadline(calc.slug, calc.name, values, out);
+  const chainedSteps = getChainedNextSteps(calc.slug, values, out);
 
   const html = `
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+    <div class="result-panel-head">
       <span class="cat-badge cat-${calc.category}">${calc.category}</span>
-      <span style="font-size:12px;color:var(--ink-muted);">Client-side · Instant</span>
+      <div class="result-panel-head-actions">
+        <span style="font-size:12px;color:var(--ink-muted);">Client-side · Instant</span>
+        <button type="button" class="btn btn-card-share" id="download-verdict-card" title="Download offline summary card PNG">
+          🖼 Share Card
+        </button>
+      </div>
     </div>
-    <div style="margin-top:14px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--ink-secondary);">
+    <p class="verdict-headline">${escapeHtml(verdictHeadline)}</p>
+    <div style="margin-top:10px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--ink-secondary);">
       ${escapeHtml(out.primaryLabel)}
     </div>
     <div class="kpi-primary tnum" id="primary-kpi-value">${escapeHtml(out.primaryFormatted)}</div>
@@ -1193,6 +1349,28 @@ function renderResultPanelHtml(
     </div>
 
     <div class="formula-box">Formula: ${escapeHtml(calc.formula)}</div>
+
+    ${
+      chainedSteps.length > 0
+        ? `
+      <div class="chain-strip" aria-label="Next logical step">
+        <div class="chain-strip-label">Next Logical Step</div>
+        <div class="chain-strip-grid">
+          ${chainedSteps
+            .map(
+              (step, idx) => `
+                <button type="button" class="chain-card" data-chain-index="${idx}">
+                  <strong>${escapeHtml(step.title)}</strong>
+                  <span>${escapeHtml(step.subtitle)}</span>
+                </button>
+              `
+            )
+            .join('')}
+        </div>
+      </div>
+    `
+        : ''
+    }
 
     <div class="calc-disclaimer">
       <span>Results are for educational estimation only. Verify important financial decisions independently.</span>
@@ -1242,6 +1420,12 @@ function renderCalculatorView(calc: CalculatorMeta): string {
         </div>
       </div>
       <div class="workspace-actions">
+        <button type="button" class="btn btn-ghost" id="workspace-save-vault-btn" title="Save scenario to local Vault">
+          🔖 Save
+        </button>
+        <button type="button" class="btn btn-ghost" id="workspace-share-link-btn" title="Copy shareable scenario URL">
+          🔗 Copy Link
+        </button>
         <button type="button" class="btn btn-ghost" id="workspace-reset-btn">
           ↺ Reset
         </button>
@@ -1295,13 +1479,12 @@ function renderCalculatorView(calc: CalculatorMeta): string {
                     <label for="input-${f.key}">${escapeHtml(f.label)}</label>
                     <input
                       id="input-${f.key}"
-                      class="number-input"
-                      type="number"
-                      min="${f.min ?? 0}"
-                      max="${f.max ?? 1000000}"
-                      step="${f.step ?? 1}"
+                      class="number-input tnum"
+                      type="text"
+                      inputmode="decimal"
                       value="${values[f.key]}"
                       data-field-num="${f.key}"
+                      title="Supports Indian shorthand: 50k, 1.5L, 2.5Cr"
                     />
                   </div>
                   <input
@@ -1353,7 +1536,128 @@ function renderCalculatorView(calc: CalculatorMeta): string {
   `;
 }
 
+function openCommandPalette(): void {
+  isCommandPaletteOpen = true;
+  isThemeModalOpen = false;
+  isInstallModalOpen = false;
+  isMobileSearchOpen = false;
+  commandActiveIndex = 0;
+  render();
+  requestAnimationFrame(() => {
+    const input = document.getElementById('cmd-palette-input') as HTMLInputElement | null;
+    input?.focus();
+    input?.select();
+  });
+}
+
+async function copyTextToClipboard(text: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Fall through to legacy selection copy.
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', 'true');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(area);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+function attachCommandPaletteEvents(): void {
+  document.getElementById('open-cmd-palette')?.addEventListener('click', () => {
+    openCommandPalette();
+  });
+
+  if (!isCommandPaletteOpen) return;
+
+  const backdrop = document.getElementById('cmd-palette-backdrop');
+  const input = document.getElementById('cmd-palette-input') as HTMLInputElement | null;
+  const resultsEl = document.getElementById('cmd-palette-results');
+
+  const launchCommandResult = (item: CommandIntentResult | undefined) => {
+    if (!item) return;
+    commandQuery = '';
+    commandActiveIndex = 0;
+    const hasPrefill = Object.keys(item.prefillInputs).length > 0;
+    navigateTo(item.calc.slug, false, hasPrefill ? { prefill: item.prefillInputs } : {});
+  };
+
+  const bindResultClicks = () => {
+    const currentResults = getCommandResults();
+    resultsEl?.querySelectorAll<HTMLButtonElement>('[data-cmd-index]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.cmdIndex);
+        launchCommandResult(currentResults[idx]);
+      });
+    });
+  };
+
+  bindResultClicks();
+
+  document.getElementById('close-cmd-palette')?.addEventListener('click', () => {
+    isCommandPaletteOpen = false;
+    render();
+  });
+
+  backdrop?.addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) {
+      isCommandPaletteOpen = false;
+      render();
+    }
+  });
+
+  input?.addEventListener('input', () => {
+    commandQuery = input.value;
+    commandActiveIndex = 0;
+    if (resultsEl) {
+      resultsEl.innerHTML = renderCommandPaletteResults(getCommandResults());
+      bindResultClicks();
+    }
+  });
+
+  input?.addEventListener('keydown', (e) => {
+    const currentResults = getCommandResults();
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (currentResults.length > 0) {
+        commandActiveIndex = (commandActiveIndex + 1) % currentResults.length;
+        if (resultsEl) {
+          resultsEl.innerHTML = renderCommandPaletteResults(currentResults);
+          bindResultClicks();
+        }
+      }
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (currentResults.length > 0) {
+        commandActiveIndex = (commandActiveIndex - 1 + currentResults.length) % currentResults.length;
+        if (resultsEl) {
+          resultsEl.innerHTML = renderCommandPaletteResults(currentResults);
+          bindResultClicks();
+        }
+      }
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      const chosen = currentResults[Math.min(commandActiveIndex, Math.max(0, currentResults.length - 1))];
+      launchCommandResult(chosen);
+    }
+  });
+}
+
 function attachNavAndChromeEvents(): void {
+  attachCommandPaletteEvents();
+
   document.getElementById('open-theme-modal')?.addEventListener('click', () => {
     isThemeModalOpen = true;
     render();
@@ -1753,12 +2057,54 @@ function attachWorkspaceEvents(calc: CalculatorMeta): void {
 
   const spec = CALCULATOR_SPECS[calc.slug];
 
-  document.getElementById('workspace-reset-btn')?.addEventListener('click', () => {
-    activeValues[calc.slug] = Object.fromEntries(spec.fields.map((f) => [f.key, f.defaultValue]));
-    render();
+  const values = getCalcValues(calc.slug, spec);
+
+  document.getElementById('workspace-save-vault-btn')?.addEventListener('click', () => {
+    const saveBtn = document.getElementById('workspace-save-vault-btn');
+    const evaluated = spec.evaluate(values);
+    const headline = buildVerdictHeadline(calc.slug, calc.name, values, evaluated);
+    const shortSummary = headline.length > 72 ? `${headline.slice(0, 69)}...` : headline;
+    savedScenarios = saveScenario({
+      id: `${calc.slug}_${Date.now()}`,
+      slug: calc.slug,
+      title: `${calc.name} · ${evaluated.primaryFormatted}`,
+      summary: shortSummary,
+      resultFormatted: evaluated.primaryFormatted,
+      inputs: { ...values },
+      savedAt: Date.now()
+    });
+    if (saveBtn) {
+      saveBtn.textContent = '✓ Saved';
+      window.setTimeout(() => {
+        const currentBtn = document.getElementById('workspace-save-vault-btn');
+        if (currentBtn) currentBtn.textContent = '🔖 Save';
+      }, 1800);
+    }
   });
 
-  const values = getCalcValues(calc.slug, spec);
+  document.getElementById('workspace-share-link-btn')?.addEventListener('click', async () => {
+    const shareBtn = document.getElementById('workspace-share-link-btn');
+    const qs = encodeScenarioParams(spec, values);
+    const nextPath = qs ? `${BASE_URL}${calc.slug}?${qs}` : `${BASE_URL}${calc.slug}`;
+    lastHydratedUrlKey = `${calc.slug}|${qs ? `?${qs}` : ''}`;
+    window.history.replaceState({}, '', nextPath);
+    const shareUrl = buildShareableScenarioUrl(window.location.origin, BASE_URL, calc.slug, spec, values);
+    const copied = await copyTextToClipboard(shareUrl);
+    if (shareBtn) {
+      shareBtn.textContent = copied ? '✓ Copied Link' : '✓ URL Updated';
+      window.setTimeout(() => {
+        const currentBtn = document.getElementById('workspace-share-link-btn');
+        if (currentBtn) currentBtn.textContent = '🔗 Copy Link';
+      }, 1800);
+    }
+  });
+
+  document.getElementById('workspace-reset-btn')?.addEventListener('click', () => {
+    activeValues[calc.slug] = Object.fromEntries(spec.fields.map((f) => [f.key, f.defaultValue]));
+    lastHydratedUrlKey = '';
+    window.history.replaceState({}, '', `${BASE_URL}${calc.slug}`);
+    render();
+  });
   document.getElementById('milestone-panel')?.addEventListener('click', (e) => {
     const btn = (e.target as HTMLElement | null)?.closest('#download-milestone-csv');
     if (!btn) return;
@@ -1777,6 +2123,35 @@ function attachWorkspaceEvents(calc: CalculatorMeta): void {
     a.click();
     URL.revokeObjectURL(url);
     trackCsvExport(calc.slug);
+  });
+
+  document.getElementById('result-panel')?.addEventListener('click', (e) => {
+    const target = e.target as HTMLElement | null;
+    if (!target) return;
+
+    if (target.closest('#download-verdict-card')) {
+      const evaluated = spec.evaluate(values);
+      downloadVerdictCard({
+        slug: calc.slug,
+        calculatorName: calc.name,
+        category: calc.category,
+        verdictHeadline: buildVerdictHeadline(calc.slug, calc.name, values, evaluated),
+        evaluated,
+        skin: themeSettings.skin
+      });
+      return;
+    }
+
+    const chainBtn = target.closest<HTMLElement>('[data-chain-index]');
+    if (chainBtn) {
+      const idx = Number(chainBtn.dataset.chainIndex);
+      const evaluated = spec.evaluate(values);
+      const steps = getChainedNextSteps(calc.slug, values, evaluated);
+      const step = steps[idx];
+      if (step) {
+        navigateTo(step.targetSlug, false, { prefill: step.prefillInputs });
+      }
+    }
   });
 
   const updateResults = (animatePrimary: boolean) => {
@@ -1856,13 +2231,38 @@ function attachWorkspaceEvents(calc: CalculatorMeta): void {
     syncSliderFill(rangeEl);
 
     numEl?.addEventListener('input', () => {
-      const parsed = Number(numEl.value);
-      values[f.key] = Number.isFinite(parsed) ? parsed : 0;
+      const parsed = parseIndianShorthand(numEl.value);
+      if (parsed === null) return;
+      values[f.key] = parsed;
       if (rangeEl) {
         rangeEl.value = String(values[f.key]);
         syncSliderFill(rangeEl);
       }
+      updateResults(false);
+    });
+
+    const commitShorthandInput = () => {
+      if (!numEl) return;
+      const parsed = parseIndianShorthand(numEl.value);
+      let next = parsed !== null ? parsed : values[f.key];
+      if (typeof f.min === 'number') next = Math.max(f.min, next);
+      if (typeof f.max === 'number') next = Math.min(f.max, next);
+      values[f.key] = next;
+      numEl.value = String(Number(next.toFixed(4)));
+      if (rangeEl) {
+        rangeEl.value = String(next);
+        syncSliderFill(rangeEl);
+      }
       updateResults(true);
+    };
+
+    numEl?.addEventListener('blur', commitShorthandInput);
+    numEl?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        commitShorthandInput();
+        numEl.blur();
+      }
     });
 
     rangeEl?.addEventListener('input', () => {
@@ -1955,12 +2355,14 @@ function attachPrivacyEvents(): void {
     try {
       window.localStorage.removeItem('calchub.web.themeSettings');
       window.localStorage.removeItem('calchub.web.favorites');
+      window.localStorage.removeItem(VAULT_SCENARIOS_KEY);
     } catch {
       // Ignore storage errors.
     }
     favorites.clear();
     clearLearnProgress();
     learnProgress = loadLearnProgress();
+    savedScenarios = loadSavedScenarios();
     resetAnalyticsConsent();
     applyTheme({ skin: 'aurora', polarity: 'system', gradientMode: 'auto' });
     render();
@@ -2197,6 +2599,194 @@ function attachLearnEvents(): void {
   });
 }
 
+function buildToolsPageState() {
+  return {
+    baseUrl: BASE_URL,
+    activeTab: toolsTab,
+    amountInr: toolsAmount,
+    expectedReturn: toolsReturn,
+    inflationRate: toolsInflation,
+    monthlySurplus: compareSurplus,
+    horizonYears: compareYears,
+    sipReturnRate: compareSipRate,
+    loanInterestRate: compareLoanRate,
+    scenarios: savedScenarios,
+    formulaQuery,
+    formulaCategory,
+    calculators
+  };
+}
+
+function attachToolsPageEvents(): void {
+  document.querySelectorAll<HTMLButtonElement>('[data-tools-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextTab = btn.dataset.toolsTab as ToolsTab | undefined;
+      if (nextTab) {
+        toolsTab = nextTab;
+        render();
+      }
+    });
+  });
+
+  const refreshUtilities = () => {
+    const el = document.getElementById('tools-utilities-results');
+    if (el) {
+      el.innerHTML = renderUtilitiesResultsHtml(toolsAmount, toolsReturn, toolsInflation);
+    }
+  };
+
+  const amountInput = document.getElementById('tools-amount-input') as HTMLInputElement | null;
+  amountInput?.addEventListener('input', () => {
+    const parsed = parseIndianShorthand(amountInput.value);
+    if (parsed !== null && parsed >= 0) {
+      toolsAmount = parsed;
+      refreshUtilities();
+    }
+  });
+  amountInput?.addEventListener('blur', () => {
+    const parsed = parseIndianShorthand(amountInput.value);
+    if (parsed !== null && parsed >= 0) {
+      toolsAmount = Math.min(1_000_000_000, parsed);
+    }
+    amountInput.value = String(Math.round(toolsAmount));
+    refreshUtilities();
+  });
+
+  const returnInput = document.getElementById('tools-return-input') as HTMLInputElement | null;
+  returnInput?.addEventListener('input', () => {
+    const parsed = Number(returnInput.value);
+    if (Number.isFinite(parsed)) {
+      toolsReturn = Math.max(0.5, Math.min(30, parsed));
+      refreshUtilities();
+    }
+  });
+
+  const inflationInput = document.getElementById('tools-inflation-input') as HTMLInputElement | null;
+  inflationInput?.addEventListener('input', () => {
+    const parsed = Number(inflationInput.value);
+    if (Number.isFinite(parsed)) {
+      toolsInflation = Math.max(0, Math.min(20, parsed));
+      refreshUtilities();
+    }
+  });
+
+  const refreshCompare = () => {
+    const el = document.getElementById('tools-compare-results');
+    if (el) {
+      el.innerHTML = renderCompareResultsHtml(buildToolsPageState());
+      bindCompareLaunchButtons();
+    }
+  };
+
+  const bindCompareLaunchButtons = () => {
+    document.querySelector('[data-tools-launch-sip]')?.addEventListener('click', () => {
+      navigateTo('sip', false, {
+        prefill: { monthly: compareSurplus, rate: compareSipRate, years: compareYears }
+      });
+    });
+    document.querySelector('[data-tools-launch-loan]')?.addEventListener('click', () => {
+      navigateTo('home-loan-emi', false, {
+        prefill: { rate: compareLoanRate, years: compareYears }
+      });
+    });
+  };
+  bindCompareLaunchButtons();
+
+  const surplusEl = document.getElementById('tools-compare-surplus') as HTMLInputElement | null;
+  surplusEl?.addEventListener('input', () => {
+    const parsed = parseIndianShorthand(surplusEl.value);
+    if (parsed !== null && parsed >= 0) {
+      compareSurplus = parsed;
+      refreshCompare();
+    }
+  });
+  const cmpYearsEl = document.getElementById('tools-compare-years') as HTMLInputElement | null;
+  cmpYearsEl?.addEventListener('input', () => {
+    const parsed = Number(cmpYearsEl.value);
+    if (Number.isFinite(parsed) && parsed >= 1) {
+      compareYears = Math.min(40, parsed);
+      refreshCompare();
+    }
+  });
+  const cmpSipRateEl = document.getElementById('tools-compare-sip-rate') as HTMLInputElement | null;
+  cmpSipRateEl?.addEventListener('input', () => {
+    const parsed = Number(cmpSipRateEl.value);
+    if (Number.isFinite(parsed) && parsed > 0) {
+      compareSipRate = Math.min(30, parsed);
+      refreshCompare();
+    }
+  });
+  const cmpLoanRateEl = document.getElementById('tools-compare-loan-rate') as HTMLInputElement | null;
+  cmpLoanRateEl?.addEventListener('input', () => {
+    const parsed = Number(cmpLoanRateEl.value);
+    if (Number.isFinite(parsed) && parsed > 0) {
+      compareLoanRate = Math.min(24, parsed);
+      refreshCompare();
+    }
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-vault-open]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.vaultOpen;
+      const scenario = savedScenarios.find((s) => s.id === id);
+      if (scenario) {
+        navigateTo(scenario.slug, false, { prefill: scenario.inputs });
+      }
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-vault-delete]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.vaultDelete;
+      if (id) {
+        savedScenarios = removeSavedScenario(id);
+        render();
+      }
+    });
+  });
+
+  const handleVaultReset = () => {
+    savedScenarios = resetDefaultScenarios();
+    render();
+  };
+  document.getElementById('tools-vault-reset')?.addEventListener('click', handleVaultReset);
+  document.getElementById('tools-vault-empty-restore')?.addEventListener('click', handleVaultReset);
+
+  const bindFormulaClicks = () => {
+    document.querySelectorAll<HTMLAnchorElement>('[data-formula-slug]').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const slug = link.dataset.formulaSlug;
+        if (slug) navigateTo(slug);
+      });
+    });
+  };
+  bindFormulaClicks();
+
+  const formulaSearchEl = document.getElementById('tools-formula-search') as HTMLInputElement | null;
+  if (formulaSearchEl) {
+    formulaSearchEl.value = formulaQuery;
+  }
+  formulaSearchEl?.addEventListener('input', () => {
+    formulaQuery = formulaSearchEl.value;
+    const container = document.getElementById('tools-formulas-results');
+    if (container) {
+      container.innerHTML = renderFormulasGridHtml(buildToolsPageState());
+      bindFormulaClicks();
+    }
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-formula-cat]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const cat = btn.dataset.formulaCat as FormulaCategoryFilter | undefined;
+      if (cat) {
+        formulaCategory = cat;
+        render();
+      }
+    });
+  });
+}
+
 function attachAndroidPageEvents(): void {
   document.querySelectorAll<HTMLButtonElement>('[data-lightbox-src]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -2230,6 +2820,9 @@ function render(): void {
       missionCategory: learnMissionCategory,
       calcNamesBySlug
     });
+  } else if (route.kind === 'tools') {
+    document.title = 'Tools Lab & Scenario Vault — CalcHub Web';
+    pageHtml = renderToolsPage(buildToolsPageState());
   } else if (route.kind === 'about') {
     document.title = 'About & Privacy — CalcHub Web';
     let keysCount = 0;
@@ -2284,6 +2877,7 @@ function render(): void {
       ${renderMobileBottomNav(route)}
       ${renderThemeModal()}
       ${renderGetAppModal()}
+      ${renderCommandPaletteModal()}
       ${renderLightboxModal()}
       ${renderAnalyticsConsentBar()}
       ${renderPwaUpdateToast()}
@@ -2297,6 +2891,7 @@ function render(): void {
     attachHomeLearnEvents();
   }
   if (route.kind === 'learn') attachLearnEvents();
+  if (route.kind === 'tools') attachToolsPageEvents();
   if (route.kind === 'calc') attachWorkspaceEvents(route.calc);
   if (route.kind === 'about') attachPrivacyEvents();
   if (route.kind === 'android') attachAndroidPageEvents();
@@ -2336,11 +2931,24 @@ document.addEventListener('click', (e) => {
 window.addEventListener('keydown', (e) => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
     e.preventDefault();
-    const searchEl = document.getElementById('catalog-search') as HTMLInputElement | null;
-    searchEl?.focus();
-    searchEl?.select();
+    openCommandPalette();
+    return;
+  }
+  if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+    const active = document.activeElement as HTMLElement | null;
+    const tag = active?.tagName;
+    if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT' && !active?.isContentEditable) {
+      e.preventDefault();
+      openCommandPalette();
+      return;
+    }
   }
   if (e.key === 'Escape') {
+    if (isCommandPaletteOpen) {
+      isCommandPaletteOpen = false;
+      render();
+      return;
+    }
     const searchDrop = document.getElementById('topbar-search-dropdown');
     if (searchDrop && !searchDrop.hidden) {
       searchDrop.hidden = true;
