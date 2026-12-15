@@ -6,6 +6,12 @@
 
 # CalcHub Web (PWA)
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![CI](https://github.com/hbhadauria/calchub-web/actions/workflows/pr-checks.yml/badge.svg)](https://github.com/hbhadauria/calchub-web/actions/workflows/pr-checks.yml)
+[![Deploy Pages](https://github.com/hbhadauria/calchub-web/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/hbhadauria/calchub-web/actions/workflows/deploy-pages.yml)
+[![Security](https://github.com/hbhadauria/calchub-web/actions/workflows/security.yml/badge.svg)](https://github.com/hbhadauria/calchub-web/actions/workflows/security.yml)
+[![Release](https://img.shields.io/github/v/release/hbhadauria/calchub-web)](https://github.com/hbhadauria/calchub-web/releases/latest)
+
 **42 offline-first, 100% client-side financial calculators running directly in your browser.**
 
 [**Live Web App (PWA)**](https://hbhadauria.github.io/calchub-web/) · [**Android App (Google Play)**](https://play.google.com/store/apps/details?id=com.hsb.calchub) · [**Android Repo**](https://github.com/hbhadauria/CalcHub)
