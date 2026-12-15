@@ -11,6 +11,9 @@ All notable changes to CalcHub Web will be documented in this file.
 - **Outcome Summaries, Next Steps & Share Cards**: Added plain-language result summaries, connected next-step links, and offline PNG summary card downloads
 - **Tools Lab & Local Scenario Vault**: Added interactive comparison, unit and rule utilities, formula directory, and local saved scenarios
 
+### Changed
+- **Ledger Theme Polish**: Refined Ledger Paper light and dark palette tokens for higher contrast and visual consistency
+
 ## [1.1.1] - 2026-12-03
 
 ### Fixed
