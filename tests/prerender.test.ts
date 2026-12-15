@@ -67,4 +67,14 @@ describe('Static HTML pre-rendering & SEO metadata', () => {
     expect(serialized).not.toContain('</script>');
     expect(JSON.parse(serialized)).toEqual({ text: '</script><script>alert(1)</script>&' });
   });
+
+  it('replaces existing JSON-LD script blocks cleanly without duplicating them', () => {
+    const preRenderedHome = renderRouteHtml(indexHtml, { kind: 'home' }, calculators, learnCatalog);
+    const sipCalc = calculators.find((c) => c.slug === 'sip');
+    expect(sipCalc).toBeDefined();
+    const reRendered = renderRouteHtml(preRenderedHome, { kind: 'calc', calc: sipCalc! }, calculators, learnCatalog);
+    const matches = reRendered.match(/<script\b[^>]*type="application\/ld\+json"/gi) ?? [];
+    expect(matches).toHaveLength(1);
+    expect(reRendered).toContain('SIP Calculator');
+  });
 });

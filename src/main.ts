@@ -2764,6 +2764,9 @@ function attachToolsPageEvents(): void {
   bindFormulaClicks();
 
   const formulaSearchEl = document.getElementById('tools-formula-search') as HTMLInputElement | null;
+  if (formulaSearchEl) {
+    formulaSearchEl.value = formulaQuery;
+  }
   formulaSearchEl?.addEventListener('input', () => {
     formulaQuery = formulaSearchEl.value;
     const container = document.getElementById('tools-formulas-results');

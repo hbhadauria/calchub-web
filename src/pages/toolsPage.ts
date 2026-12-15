@@ -42,13 +42,16 @@ export interface ToolsPageState {
   calculators: ToolsCalcMeta[];
 }
 
-function esc(text: string): string {
-  return String(text)
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
+const HTML_ESCAPE_MAP: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;'
+};
+
+function escapeHtml(text: string): string {
+  return String(text).replace(/[&<>"']/g, (ch) => HTML_ESCAPE_MAP[ch] ?? ch);
 }
 
 const FORMULA_CATEGORIES: { id: FormulaCategoryFilter; label: string }[] = [
@@ -75,9 +78,9 @@ export function renderUtilitiesResultsHtml(
       <div class="panel tools-card">
         <div class="tools-card-head">
           <h2>INR Units &amp; Indian Words</h2>
-          <span class="cat-badge cat-other">${esc(fmtCompact(amountInr))}</span>
+          <span class="cat-badge cat-other">${escapeHtml(fmtCompact(amountInr))}</span>
         </div>
-        <div class="tools-words-banner">${esc(conv.words)}</div>
+        <div class="tools-words-banner">${escapeHtml(conv.words)}</div>
         <div class="tools-stat-list">
           <div class="tools-stat-row"><span>Lakhs</span><strong class="tnum">${conv.lakhs.toFixed(2)} L</strong></div>
           <div class="tools-stat-row"><span>Crores</span><strong class="tnum">${conv.crores.toFixed(3)} Cr</strong></div>
@@ -112,7 +115,7 @@ export function renderUtilitiesResultsHtml(
           </div>
         </div>
         <p class="tools-note">
-          At ${inflationRate.toFixed(1)}% inflation, ${esc(fmtCompact(amountInr))} compounds at a ${rules.realReturnPct.toFixed(2)}% real annual rate.
+          At ${inflationRate.toFixed(1)}% inflation, ${escapeHtml(fmtCompact(amountInr))} compounds at a ${rules.realReturnPct.toFixed(2)}% real annual rate.
         </p>
       </div>
     </div>
@@ -160,20 +163,20 @@ export function renderCompareResultsHtml(state: ToolsPageState): string {
           ${res.sipWins ? 'SIP Leads' : 'Prepay Leads'}
         </span>
         <span class="tnum" style="font-size:12px;color:var(--ink-muted);">
-          Principal contributed: ${esc(fmtCompact(res.investedTotal))}
+          Principal contributed: ${escapeHtml(fmtCompact(res.investedTotal))}
         </span>
       </div>
-      <div class="kpi-primary tnum" style="margin-top:8px;">${esc(verdict)}</div>
+      <div class="kpi-primary tnum" style="margin-top:8px;">${escapeHtml(verdict)}</div>
       <div class="tools-grid" style="margin-top:14px;">
         <div class="kpi-box">
           <div class="kpi-label">Invest via SIP (${state.sipReturnRate.toFixed(1)}%)</div>
-          <div class="kpi-val tnum kpi-gain">${esc(fmtCompact(res.sipFinal))}</div>
-          <div class="tools-note">Est. gain: ${esc(fmtCompact(res.sipGain))}</div>
+          <div class="kpi-val tnum kpi-gain">${escapeHtml(fmtCompact(res.sipFinal))}</div>
+          <div class="tools-note">Est. gain: ${escapeHtml(fmtCompact(res.sipGain))}</div>
         </div>
         <div class="kpi-box">
           <div class="kpi-label">Prepay Home Loan (${state.loanInterestRate.toFixed(1)}%)</div>
-          <div class="kpi-val tnum">${esc(fmtCompact(res.loanTotalAvoided))}</div>
-          <div class="tools-note">Interest avoided: ${esc(fmtCompact(res.loanInterestSaved))}</div>
+          <div class="kpi-val tnum">${escapeHtml(fmtCompact(res.loanTotalAvoided))}</div>
+          <div class="tools-note">Interest avoided: ${escapeHtml(fmtCompact(res.loanInterestSaved))}</div>
         </div>
       </div>
       <div class="tools-action-row">
@@ -237,14 +240,14 @@ function renderVaultTab(state: ToolsPageState): string {
             <div class="vault-card-main">
               ${renderCalculatorOrb(item.slug, 'investment', 36)}
               <div class="vault-card-copy">
-                <strong>${esc(item.title)}</strong>
-                <span>${esc(item.summary)}</span>
+                <strong>${escapeHtml(item.title)}</strong>
+                <span>${escapeHtml(item.summary)}</span>
               </div>
             </div>
             <div class="vault-card-actions">
-              <span class="vault-result-pill tnum">${esc(item.resultFormatted)}</span>
-              <button type="button" class="btn btn-primary" data-vault-open="${esc(item.id)}">Restore</button>
-              <button type="button" class="btn btn-ghost" data-vault-delete="${esc(item.id)}" aria-label="Delete ${esc(item.title)}">✕</button>
+              <span class="vault-result-pill tnum">${escapeHtml(item.resultFormatted)}</span>
+              <button type="button" class="btn btn-primary" data-vault-open="${escapeHtml(item.id)}">Restore</button>
+              <button type="button" class="btn btn-ghost" data-vault-delete="${escapeHtml(item.id)}" aria-label="Delete ${escapeHtml(item.title)}">✕</button>
             </div>
           </div>
         `
@@ -277,20 +280,20 @@ export function renderFormulasGridHtml(state: ToolsPageState): string {
       ${filtered
         .map(
           (c) => `
-        <a href="${state.baseUrl}${esc(c.slug)}" class="panel formula-dir-card" data-formula-slug="${esc(c.slug)}">
+        <a href="${state.baseUrl}${escapeHtml(c.slug)}" class="panel formula-dir-card" data-formula-slug="${escapeHtml(c.slug)}">
           <div class="formula-dir-head">
             <div class="formula-dir-title">
               ${renderCalculatorOrb(c.slug, c.category, 30)}
               <div>
-                <strong>${esc(c.name)}</strong>
-                <span>${esc(c.subtitle)}</span>
+                <strong>${escapeHtml(c.name)}</strong>
+                <span>${escapeHtml(c.subtitle)}</span>
               </div>
             </div>
             <span class="cat-badge cat-${c.category}">${c.category}</span>
           </div>
-          <code class="formula-code">${esc(c.formula)}</code>
+          <code class="formula-code">${escapeHtml(c.formula)}</code>
           <div class="formula-dir-foot">
-            <span class="tnum">Benchmark: ${esc(c.sampleValue)}</span>
+            <span class="tnum">Benchmark: ${escapeHtml(c.sampleValue)}</span>
             <span>Try →</span>
           </div>
         </a>
@@ -310,7 +313,6 @@ function renderFormulasTab(state: ToolsPageState): string {
         style="width:100%;max-width:460px;"
         type="search"
         placeholder="Search 42 formulas (FV, EMI, XIRR, 44ADA...)"
-        value="${esc(state.formulaQuery)}"
         aria-label="Search financial formulas"
       />
       <div class="chip-row" style="margin-top:10px;">
@@ -320,7 +322,7 @@ function renderFormulasTab(state: ToolsPageState): string {
             type="button"
             class="chip ${state.formulaCategory === cat.id ? 'active' : ''}"
             data-formula-cat="${cat.id}"
-          >${esc(cat.label)}</button>
+          >${escapeHtml(cat.label)}</button>
         `
         ).join('')}
       </div>
@@ -368,7 +370,7 @@ export function renderToolsPage(state: ToolsPageState): string {
               aria-selected="${state.activeTab === t.id}"
               class="chip ${state.activeTab === t.id ? 'active' : ''}"
               data-tools-tab="${t.id}"
-            >${esc(t.label)}</button>
+            >${escapeHtml(t.label)}</button>
           `
             )
             .join('')}

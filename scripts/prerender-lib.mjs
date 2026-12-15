@@ -477,6 +477,25 @@ function replaceMetaAttr(html, attrName, attrValue, newContent) {
   return html;
 }
 
+function stripJsonLdScripts(html) {
+  const doubleMarker = 'type="application/ld+json"';
+  const singleMarker = "type='application/ld+json'";
+  let current = html;
+  while (true) {
+    const lower = current.toLowerCase();
+    let idx = lower.indexOf(doubleMarker);
+    if (idx === -1) idx = lower.indexOf(singleMarker);
+    if (idx === -1) return current;
+    const openStart = lower.lastIndexOf('<script', idx);
+    const closeTag = '</script>';
+    const closeEnd = lower.indexOf(closeTag, idx);
+    if (openStart === -1 || closeEnd === -1) return current;
+    let after = closeEnd + closeTag.length;
+    while (after < current.length && /\s/.test(current[after])) after += 1;
+    current = current.slice(0, openStart) + current.slice(after);
+  }
+}
+
 export function renderRouteHtml(baseHtml, route, calculators, learnCatalog) {
   const meta = buildRouteMetadata(route, calculators, learnCatalog);
 
@@ -500,7 +519,7 @@ export function renderRouteHtml(baseHtml, route, calculators, learnCatalog) {
   out = replaceMetaAttr(out, 'name', 'twitter:image', OG_IMAGE_URL);
 
   out = out.replace(/<link\b[^>]*\brel\s*=\s*["']canonical["'][^>]*>\s*/gi, '');
-  out = out.replace(/<script\b[^>]*\btype\s*=\s*["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>\s*/gi, '');
+  out = stripJsonLdScripts(out);
 
   const headInject =
     `\n    <link rel="canonical" href="${escapeHtml(meta.canonicalUrl)}" />\n` +
